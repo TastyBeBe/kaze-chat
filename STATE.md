@@ -6,17 +6,17 @@ each device pastes it into Settings (localStorage `kchat.key`); `tools/build_sit
 
 ## Albert's open requests (15-16 Dec)
 1. Her display box back at home by default, as tall as the free space above "Meet Kaze" (app.js fitHer sets `--home-deck`;
-   bodiesRoom = the box). DONE locally, not yet published.
+   bodiesRoom = the box). DONE, published.
 2. In the closet (projection dock) she stands in the middle (seeView: place() again 450 ms after the dock opens, else its
-   dots take her as "away" and fly off = the "weird dots" he saw). DONE locally.
+   dots take her as "away" and fly off = the "weird dots" he saw). DONE.
 3. Outside the closet she should walk about and live (her own wander did not fire in this app): page-driven roam,
-   walkTo a random spot every 6-14 s while lifeFree(). IN PROGRESS.
-4. 15 % smaller by default: ZOOM.normal 0.85 (hands.js stores null at normal). DONE locally.
+   walkTo a random spot every 6-14 s while lifeFree(). DONE (app.js roam()).
+4. 15 % smaller by default: ZOOM.normal 0.85 (hands.js stores null at normal). DONE.
 5. Touchpad pinch on a Mac resizes her (ctrl+wheel; Safari gesture events when no touch points); pinch starts from the
-   SHOWN size (hands.js z0 = min(want, here)). DONE locally, not yet tested.
-6. File uploads like normal Claude (images, PDFs, text). NOT STARTED. Plan: Files API (client.files.upload, no beta),
-   messages carry {type:'image'|'document', source:{type:'file', file_id}}; chats keep only file ids; deleting a chat
-   deletes its files.
+   SHOWN size (hands.js z0 = min(want, here)). DONE, tested (ctrl+wheel).
+6. File uploads like normal Claude: DONE (pictures, PDFs, text files; paperclip, paste, drop). Anthropic's /v1/files
+   refuses browser calls (preflight 400, no Allow-Origin), so files stay on the device (IndexedDB 'kaze-chat'/'files')
+   and go inline as base64 / text blocks; pictures over 1568 px are redrawn as JPEG; deleting a chat deletes its files.
 7. iPad Air (UDID 00008112-00024951217BA01E): open the app there ONLY after ChatGPT says it has finished ALL its iPad
    work. ChatGPT chat "Check iPad access and control options" = ~/.codex/sessions/2026/12/15/rollout-2026-12-15T20-53-31-01a27b44-6a7c-7d60-92d9-8ded253880b0.jsonl.
    A watcher (scratchpad chatgpt/wait_for_chatgpt.py, background) exits when its turn ends + 3 quiet min. Then: send ONE

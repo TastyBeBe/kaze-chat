@@ -16,7 +16,7 @@ body[data-view="home"]:is([data-sheet=""], [data-sheet="drawer"])[data-body="on"
 #models { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 #models::-webkit-scrollbar { display: none; }
 #models button { min-width: 0; padding: .4375rem .75rem; }
-.input-row.no-mic { grid-template-columns: 1fr auto; }
+.input-row.no-mic { grid-template-columns: auto 1fr auto; }
 .send.stop { background: var(--text); color: var(--bg); }
 
 /* ---------- an answer ---------- */
@@ -85,3 +85,19 @@ body[data-view="chat"] #chat > .answer:last-child > .meta { margin-right: 0 !imp
 #bar-moves { margin-left: auto; flex: none; }
 #bar-moves:not([hidden]) + #bar-dock { margin-left: 0; }
 #bar-moves svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* files: the paperclip, the files waiting over the message box, and a question's files */
+.input-row .attach { flex: none; color: var(--muted); }
+.input-row .attach svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.attachments { display: flex; flex-wrap: wrap; gap: .375rem; padding: 0 0 .5rem; }
+.attachments[hidden] { display: none; }
+.att { display: inline-flex; align-items: center; gap: .375rem; max-width: 100%; min-height: 2rem; padding: .25rem .25rem .25rem .5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); color: var(--text); font-size: .8125rem; }
+.att svg { width: .875rem; height: .875rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
+.att .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att.up { opacity: .6; }
+
+.att .x { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 0; background: none; color: var(--muted); }
+.question .files { display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .375rem; }
+.question .files .att { padding-right: .5rem; }
+.input-row { grid-template-columns: auto auto 1fr auto; gap: .5rem; }
+.input-row.no-mic { grid-template-columns: auto 1fr auto; }

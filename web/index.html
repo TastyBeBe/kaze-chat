@@ -34,6 +34,7 @@
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
     <symbol id="i-moves" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.75"/><path d="M12 7.5v6M12 9.5l-4.5 2.5M12 9.5l4.5-2M12 13.5l-3 6.5M12 13.5l3.5 6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1L13 4.3a3.3 3.3 0 0 1 4.7 4.7l-7.9 7.9a1.7 1.7 0 0 1-2.4-2.4l7.2-7.2"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
   </defs>
 </svg>
@@ -64,7 +65,10 @@
       <div class="modes" id="models" role="radiogroup" aria-label="Which Claude answers"></div>
       <button class="icon-btn small" id="new-btn" aria-label="New chat"><svg><use href="#i-plus"/></svg></button>
     </div>
+    <div class="attachments" id="attachments" hidden></div>
     <div class="input-row">
+      <button class="icon-btn attach" id="attach-btn" aria-label="Attach pictures, PDFs or text files"><svg><use href="#i-clip"/></svg></button>
+      <input type="file" id="file-input" multiple hidden accept="image/jpeg,image/png,image/gif,image/webp,application/pdf,text/*,.md,.csv,.tsv,.json,.xml,.yaml,.yml,.py,.js,.ts,.java,.c,.cpp,.cs,.go,.rb,.php,.swift,.kt,.rs,.sql,.html,.css,.tex,.log">
       <button class="icon-btn mic" id="mic-btn" aria-label="Dictate"><svg><use href="#i-mic"/></svg></button>
       <textarea id="input" rows="1" placeholder="Ask Claude anything" enterkeyhint="send" autocomplete="off"></textarea>
       <button class="send" id="send-btn" aria-label="Send"><svg><use href="#i-send"/></svg></button>

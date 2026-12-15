@@ -205,9 +205,14 @@ function showEmpty() {
   }
   chatEl.append(box);
 }
-function addQuestion(text) {
+function addQuestion(text, files) {
   const q = el('div', 'question');
-  q.textContent = text;
+  if (files && files.length) {
+    const row = el('div', 'files');
+    for (const file of files) { const chip = el('span', 'att', icon('clip')); chip.append(document.createTextNode(file.name)); row.append(chip); }
+    q.append(row);
+  }
+  if (text) q.append(document.createTextNode(text));
   chatEl.append(q);
   return q;
 }
@@ -304,10 +309,21 @@ function messagesFor(c, upto, plain = false, withFallbacks = true) {
     const cut = content.map((b) => b.type).lastIndexOf('fallback');
     if (cut > 0) content = content.filter((b, n) => n >= cut || (b.type !== 'thinking' && b.type !== 'redacted_thinking'));
     if (plain || !withFallbacks) content = content.filter((b) => b.type === 'text' || (!plain && b.type !== 'fallback' && cut < 0));
-    messages.push({ role: 'user', content: t.q }, { role: 'assistant', content });
+    messages.push({ role: 'user', content: userContent(t) }, { role: 'assistant', content });
   }
-  messages.push({ role: 'user', content: c.turns[upto].q });
+  messages.push({ role: 'user', content: userContent(c.turns[upto]) });
   return messages;
+}
+/* A question with files: each file as read from this device (loadFiles), then the words. */
+function userContent(t) {
+  if (!t.files || !t.files.length) return t.q;
+  const blocks = t.files.map((file) => {
+    const source = FileData.get(file.id);
+    if (!source) return { type: 'text', text: `[${file.name}: this file is not on this device any more]` };
+    return file.kind === 'image' ? { type: 'image', source } : { type: 'document', source, title: file.name };
+  });
+  if (t.q) blocks.push({ type: 'text', text: t.q });
+  return blocks;
 }
 function paramsFor(c, upto, modelId, plain = false) {
   const m = modelOf(modelId);
@@ -328,6 +344,7 @@ function paramsFor(c, upto, modelId, plain = false) {
 
 /* One answer from Claude, written out as it comes. Returns the answer kept in the chat. */
 async function runAnswer(c, upto, modelId, a) {
+  await loadFiles(c, upto);
   const t0 = performance.now();
   const ans = { model: modelId, at: Date.now(), content: [], text: '' };
   let tries = 0;
@@ -415,19 +432,146 @@ function errorText(error) {
 }
 
 /* A new question: shown at once, answered by the model chosen below the chat. */
+/* ---------- files (Albert, 16 Dec 2026: "You should be able to upload files the same way you can to normal Claude") ----------
+   The paperclip, a paste or a drop: pictures (JPEG, PNG, GIF, WebP), PDFs and text files (code, notes, tables as text).
+   Anthropic's Files API does not take calls from a web page (its /v1/files answers a browser's preflight without
+   Access-Control-Allow-Origin, checked 16 Dec 2026), so each file stays ON THIS DEVICE, in the browser's file store
+   (IndexedDB, far roomier than the chats' localStorage), and goes to Claude inside the question as the Messages API
+   takes it: a picture or a PDF as base64, a text file as text. A large picture is made at most 1568 px on its long side
+   first (as Claude sees it anyway). The chat keeps only each file's id and name; deleting a chat deletes its files.
+   Word, Excel and the like Claude cannot read here: they are turned down with a word on saving them as a PDF. */
+const Att = { list: [] };
+const ATT = { picture: 30, pdf: 20, text: 2, edge: 1568, images: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+  text: /\.(txt|md|markdown|csv|tsv|json|xml|ya?ml|toml|ini|py|js|mjs|ts|tsx|jsx|java|c|cc|cpp|h|hpp|cs|go|rb|php|swift|kt|rs|sql|html?|css|scss|tex|log|sh)$/i };
+function kindOf(file) {
+  if (ATT.images.includes(file.type)) return 'image';
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return 'pdf';
+  if (file.type.startsWith('text/') || ATT.text.test(file.name)) return 'text';
+  return null;
+}
+const Files = {
+  db: null,
+  open() {
+    if (!this.db) this.db = new Promise((done, fail) => {
+      const req = indexedDB.open('kaze-chat', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('files');
+      req.onsuccess = () => done(req.result);
+      req.onerror = () => fail(req.error);
+    });
+    return this.db;
+  },
+  async run(mode, work) {
+    const db = await this.open();
+    return new Promise((done, fail) => {
+      const tx = db.transaction('files', mode), req = work(tx.objectStore('files'));
+      tx.oncomplete = () => done(req && req.result);
+      tx.onerror = () => fail(tx.error);
+      tx.onabort = () => fail(tx.error);
+    });
+  },
+  put(id, value) { return this.run('readwrite', (st) => st.put(value, id)); },
+  get(id) { return this.run('readonly', (st) => st.get(id)); },
+  del(id) { return this.run('readwrite', (st) => st.delete(id)); },
+};
+const FileData = new Map();      // (what the next question sends: id -> its content block's source, read once a question)
+function asBase64(blob) {
+  return new Promise((done, fail) => {
+    const r = new FileReader();
+    r.onload = () => done(String(r.result).split(',')[1] || '');
+    r.onerror = () => fail(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+async function smaller(file) {      // (a picture over 1568 px on its long side, or over 3.5 MB: redrawn as a JPEG)
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, ATT.edge / Math.max(bitmap.width, bitmap.height));
+  if (scale === 1 && file.size <= 3.5 * 1024 * 1024) { bitmap.close(); return file; }
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise((done) => canvas.toBlob((b) => done(b || file), 'image/jpeg', 0.86));
+}
+function paintAtt() {
+  const box = $('#attachments');
+  box.innerHTML = '';
+  for (const a of Att.list) {
+    const chip = el('span', `att ${a.state}`, icon('clip'));
+    const name = el('span', 'name');
+    name.textContent = a.state === 'up' ? `${a.name} (getting it ready…)` : a.name;
+    const x = el('button', 'x', icon('close'));
+    x.setAttribute('aria-label', `Remove ${a.name}`);
+    x.onclick = () => { Att.list = Att.list.filter((b) => b !== a); paintAtt(); if (a.id) forgetFile(a.id); };
+    chip.append(name, x);
+    box.append(chip);
+  }
+  box.hidden = !Att.list.length;
+  measureStrip();
+}
+async function addFiles(files) {
+  for (const file of files) {
+    const kind = kindOf(file);
+    if (!kind) { toast(`${file.name}: Claude reads pictures, PDFs and text files here. Save it as a PDF first.`); continue; }
+    const most = ATT[kind === 'image' ? 'picture' : kind];
+    if (file.size > most * 1024 * 1024) { toast(`${file.name} is larger than ${most} MB.`); continue; }
+    const a = { name: file.name, kind, state: 'up', id: null };
+    Att.list.push(a);
+    paintAtt();
+    try {
+      const id = `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+      if (kind === 'text') await Files.put(id, { mime: 'text/plain', text: await file.text() });
+      else if (kind === 'pdf') await Files.put(id, { mime: 'application/pdf', blob: file });
+      else { const pic = await smaller(file); await Files.put(id, { mime: pic.type || file.type, blob: pic }); }
+      a.id = id; a.state = 'ok';
+      if (!Att.list.includes(a)) forgetFile(id);      // (taken off while it was made ready)
+    } catch (error) {
+      Att.list = Att.list.filter((b) => b !== a);
+      toast(`${file.name} could not be read on this device.`);
+    }
+    paintAtt();
+  }
+}
+/* Before a question goes: every file of the chat up to it, read from this device's file store into FileData. */
+async function loadFiles(c, upto) {
+  FileData.clear();
+  for (let i = 0; i <= upto && i < c.turns.length; i++) {
+    for (const file of c.turns[i].files || []) {
+      try {
+        const kept = await Files.get(file.id);
+        if (!kept) continue;
+        FileData.set(file.id, kept.text !== undefined ? { type: 'text', media_type: 'text/plain', data: kept.text }
+          : { type: 'base64', media_type: kept.mime, data: await asBase64(kept.blob) });
+      } catch { /* not on this device: told in its place (userContent) */ }
+    }
+  }
+}
+function forgetFile(id) { Files.del(id).catch(() => {}); }
+function dropFiles(chatIds) {
+  for (const id of chatIds) {
+    const c = Store.get(id);
+    for (const t of (c && c.turns) || []) for (const file of t.files || []) forgetFile(file.id);
+  }
+}
 async function submit(text) {
   text = (text ?? input.value).trim();
-  if (!text || S.busy) return;
+  const files = Att.list.filter((a) => a.id).map(({ id, name, kind }) => ({ id, name, kind }));
+  if ((!text && !files.length) || S.busy) return;
+  if (Att.list.some((a) => a.state === 'up')) { toast('A file is still uploading. Send again in a moment.'); return; }
   Dict.stop();
   if (!keyNow()) { toast('Add your Claude API key in Settings first.'); openSettings(); return; }
   input.value = '';
   grow();
-  if (!chat) { chat = newChatData(text); S.chatId = chat.id; chatEl.innerHTML = ''; }
+  Att.list = [];
+  paintAtt();
+  if (!chat) { chat = newChatData(text || files.map((x) => x.name).join(', ')); S.chatId = chat.id; chatEl.innerHTML = ''; }
   const turn = { q: text, at: Date.now(), answers: [], pick: 0 };
+  if (files.length) turn.files = files;
   chat.turns.push(turn);
   Store.put(chat);
   $$('.compare', chatEl).forEach((n) => n.remove());
-  const q = addQuestion(text);
+  const q = addQuestion(text, files);
   keepTop(q);
   await answerTurn(chat.turns.length - 1, S.model, false);
 }
@@ -478,7 +622,7 @@ function setBusy(on) {
 function drawChat(c) {
   chatEl.innerHTML = '';
   c.turns.forEach((turn) => {
-    addQuestion(turn.q);
+    addQuestion(turn.q, turn.files);
     turn.answers.forEach((ans, n) => {
       const a = addAnswer(ans.model, n > 0);
       a.text = ans.text || '';
@@ -947,6 +1091,7 @@ async function askDelete(ids) {
   const yes = await ask(n === 1 ? 'Delete this chat?' : every ? `Delete all ${n} chats?` : `Delete ${n} chats?`,
     n === 1 ? 'It cannot be undone.' : 'They cannot be undone.', one ? one.title || 'Untitled' : '');
   if (!yes) return false;
+  dropFiles(ids);
   Store.remove(ids);
   if (ids.includes(S.chatId)) newChat();
   Sel.on = false;
@@ -1162,6 +1307,11 @@ function init() {
   $('#new-chat').onclick = () => { hideTop(); newChat(); };
   $('#new-btn').onclick = () => newChat();
   $('#open-settings').onclick = openSettings;
+  $('#attach-btn').onclick = () => $('#file-input').click();
+  $('#file-input').onchange = (e) => { const list = [...e.target.files]; e.target.value = ''; addFiles(list); };
+  input.addEventListener('paste', (e) => { const list = [...((e.clipboardData && e.clipboardData.files) || [])]; if (list.length) { e.preventDefault(); addFiles(list); } });
+  addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+  addEventListener('drop', (e) => { const list = [...((e.dataTransfer && e.dataTransfer.files) || [])]; if (list.length) { e.preventDefault(); addFiles(list); } });
   $('#toggle-kaze').onclick = () => closeThen(() => setBody(!bodyOn()));
   $('#open-moves').onclick = () => closeThen(openMoves);
   $('#moves-key').onclick = openMoves;

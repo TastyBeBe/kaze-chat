@@ -15,6 +15,8 @@ sounds.
 - **Dictation:** the red mic uses the browser's own speech recognition, which is free. It works in Safari on iPad and
   Mac and in Chrome and Edge, and writes what it hears into the message box. Nothing is ever spoken aloud.
 - **Chats** are kept on the device (localStorage) and can be deleted from the menu.
+- **Files:** the paperclip (or paste, or drag onto the page) adds pictures, PDFs and text files to a question. They stay
+  on the device (the browser's file store) and go to Claude inside the question; deleting a chat deletes its files.
 - **Kaze** roams free, only over empty space: at home over the open area above "Meet Kaze"; in a chat over the
   empty strip under the last answer. She steps out while the chat is scrolled up or the screen is short (the
   keyboard is up), so no answer and nothing typed is ever under her. Her moves and her closet (dock) are the two
