@@ -69,7 +69,7 @@ body[data-view="home"]:is([data-sheet=""], [data-sheet="drawer"])[data-body="on"
   font: 500 .9375rem/1 ui-monospace, "SF Mono", Menlo, monospace; outline: none; caret-color: var(--text); }
 .key-row input:focus { border-color: var(--text); }
 .key-row input::placeholder { color: var(--muted); font-family: var(--sans); }
-#key-forget { justify-self: start; padding: 0 .25rem; height: 2.75rem; color: var(--warn); }
+#key-forget { justify-self: start; padding: 0 .25rem; height: 2.75rem; color: var(--muted); }
 .set-text .set-note:not(.quiet) { color: var(--warn); }
 
 /* ---------- she roams free (Albert, 15 Dec 2026: "I would much more prefer if she was able to just roam around ...
