@@ -457,6 +457,9 @@ async function answerTurn(i, modelId, alt) {
   S.turn = null;
   setBusy(false);
   drawCompare();
+  // (the answer's last line and keys came after its words: a chat that was at its end goes back to it, so her strip
+  // under the last answer is in view again and she comes back)
+  if (fromEnd() < 260) requestAnimationFrame(() => { chatEl.scrollTop = chatEl.scrollHeight; });
 }
 function stop() {
   if (!S.busy || !S.stream) return;
@@ -657,7 +660,12 @@ const short = window.matchMedia ? matchMedia('(max-height: 43rem)') : { matches:
 const fromEnd = () => chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight;
 function herRoom() {
   if (bodyEl.dataset.view !== 'chat' || bodyEl.dataset.sheet === 'dock') return true;
-  return bodyEl.dataset.clear !== 'on';
+  // (Albert, 15 Dec 2026: "she never covers ... any of the like responses or stuff which the person using this might be
+  // typing ... roaming around in the places where there's nothing she could accidentally cover") in a chat her room is
+  // the empty strip under the last answer (layFoot): she is there only while the chat is at its end and the screen is
+  // tall enough to keep that strip (not while the keyboard is up); scrolled up, she steps out until it is back at its end
+  if (short.matches || bodyEl.dataset.clear === 'on') return false;
+  return fromEnd() <= 6;
 }
 /* Her life (life.js): now and then something of her own, an activity or a tease; her body walks, idles and glitches by
    itself. As in the phone app's chat, and at home in her display too, while nothing is open over it and nothing has her.
@@ -683,7 +691,7 @@ function seeHer() {
   if (on !== Her.in) {
     Her.in = on;
     bodyEl.dataset.her = on ? 'in' : 'out';
-    if (on) requestAnimationFrame(place);
+    if (on && bodyEl.dataset.view !== 'chat') requestAnimationFrame(place);
   }
   const sheet = bodyEl.dataset.sheet;
   if (window.KazeRest) window.KazeRest.sleep(!Her.in || sheet === 'settings');
@@ -691,10 +699,9 @@ function seeHer() {
 function layFoot() {
   let foot = '';
   if (bodyEl.dataset.view === 'chat' && bodyEl.dataset.body === 'on' && bodyEl.dataset.clear !== 'on' && !short.matches) {
-    const zone = HER.soles + Zoom.here * (HER.scale * HER.tall + (Her.hat ? HER.hat : 0)) + HER.head, last = chatEl.lastElementChild;
-    const first = last && last.classList.contains('answer') ? $(':scope > .meta', last) : null;
-    const beside = first ? last.getBoundingClientRect().bottom - first.getBoundingClientRect().top : 0;
-    foot = `${Math.max(40, Math.round(zone - beside))}px`;
+    // (the whole strip under the last answer, across the whole width, is hers: she roams it, so nothing stands beside her)
+    const zone = HER.soles + Zoom.here * (HER.scale * HER.tall + (Her.hat ? HER.hat : 0)) + HER.head;
+    foot = `${Math.max(40, Math.round(zone))}px`;
   }
   if (chatEl.style.getPropertyValue('--foot') === foot) return;
   const atEnd = fromEnd() <= 28;
@@ -989,6 +996,8 @@ function paintBody() {
   $('#set-body').setAttribute('aria-checked', String(on));
   $('#open-dock').toggleAttribute('hidden', !on || !window.kazeDock);
   $('#open-moves').toggleAttribute('hidden', !on || !Moves.menu);
+  $('#bar-dock').toggleAttribute('hidden', !on || !window.kazeDock);
+  $('#bar-moves').toggleAttribute('hidden', !on || !Moves.menu);
 }
 /* Where she is drawn just now: 'on' (her visual on) or 'off' (nowhere). */
 function herWhere() {
@@ -1079,6 +1088,8 @@ function init() {
   $('#open-settings').onclick = openSettings;
   $('#open-moves').onclick = () => closeThen(openMoves);
   $('#moves-key').onclick = openMoves;
+  $('#bar-moves').onclick = openMoves;
+  $('#bar-dock').onclick = () => { if (window.kazeDock) closeThen(window.kazeDock.open); };
   $('#state').onclick = () => { if (!keyNow()) openSettings(); };
   $('#key-form').addEventListener('submit', saveKey);
   $('#key-show').onclick = () => { const k = $('#key-input'); const shown = k.type === 'text'; k.type = shown ? 'password' : 'text'; $('#key-show').textContent = shown ? 'Show' : 'Hide'; };

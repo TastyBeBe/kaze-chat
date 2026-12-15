@@ -40,12 +40,15 @@
   <header class="bar">
     <button class="icon-btn" id="menu-btn" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
     <h1 class="wordmark" id="wordmark" aria-label="Kaze"><span class="name">Kaze</span></h1>
+    <button class="icon-btn" id="bar-moves" hidden aria-label="Her moves"><svg><use href="#i-moves"/></svg></button>
     <button class="icon-btn" id="bar-dock" hidden aria-label="Open her projection dock"><svg><use href="#i-dock"/></svg></button>
     <button class="state" id="state" aria-label="Status"><span class="dot"></span><span id="state-model"></span><span id="state-text">ready</span></button>
   </header>
   <main id="chat" aria-live="polite"></main>
-  <!-- Her place, as in the phone app: large in her display on the home screen, at the right of the message strip's
-       edge in a chat. #emitter is the lit dots under her feet (dock.js), #plate the line that says what is going on. -->
+  <!-- Her place: she roams free over the empty part of the screen. At home: the open space above "Meet Kaze" (no
+       display box). In a chat: the empty strip under the last answer, as tall as she is; she leaves while the chat is
+       scrolled up or the screen is short (the keyboard is up), so no word and nothing typed is ever under her. In her
+       dock (her closet) she stands in her display as in the phone app. -->
   <div id="deck">
     <canvas id="meter" aria-hidden="true"></canvas>
     <canvas id="emitter" aria-hidden="true"></canvas>

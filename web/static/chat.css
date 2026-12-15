@@ -71,3 +71,22 @@ body[data-view="home"]:is([data-sheet=""], [data-sheet="drawer"])[data-body="on"
 .key-row input::placeholder { color: var(--muted); font-family: var(--sans); }
 #key-forget { justify-self: start; padding: 0 .25rem; height: 2.75rem; color: var(--warn); }
 .set-text .set-note:not(.quiet) { color: var(--warn); }
+
+/* ---------- she roams free (Albert, 15 Dec 2026: "I would much more prefer if she was able to just roam around ...
+   in the places where there's nothing she could accidentally cover") ----------
+   At home: no display box, grid, emitter dots or line, only her, over the open space above "Meet Kaze" (the words
+   start below it). In a chat: her stage is the whole width, and the strip under the last answer is hers (app.js
+   layFoot, herRoom: she steps out while the chat is scrolled up or the screen is short). Her dock keeps its display. */
+body[data-view="home"]:not([data-sheet="dock"]) #deck::before,
+body[data-view="home"]:not([data-sheet="dock"]) #deck::after,
+body[data-view="home"]:not([data-sheet="dock"]) #meter,
+body[data-view="home"]:not([data-sheet="dock"]) #emitter,
+body[data-view="home"]:not([data-sheet="dock"]) #plate { display: none; }
+#dock-key, #moves-key { display: none !important; }
+body[data-view="chat"]:not([data-sheet="dock"]) #kaze-stage { left: calc(-1 * var(--her-side)); right: calc(-1 * var(--her-side)); width: auto; }
+body[data-view="chat"] #chat > .answer:last-child > .meta { margin-right: 0 !important; }
+
+/* her keys in the top bar: her moves and her dock */
+#bar-moves { margin-left: auto; flex: none; }
+#bar-moves:not([hidden]) + #bar-dock { margin-left: 0; }
+#bar-moves svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
