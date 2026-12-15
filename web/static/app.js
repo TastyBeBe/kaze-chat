@@ -188,7 +188,7 @@ const STARTERS = ['Make me a study plan for this week', 'Explain photosynthesis 
 function showEmpty() {
   chatEl.innerHTML = '';
   const hasKey = !!keyNow();
-  const box = el('div', 'empty', `<h2>Meet Kaze</h2><p>${hasKey
+  const box = el('div', 'empty', `<h2>${bodyOn() ? 'Meet Kaze' : 'Ask Claude'}</h2><p>${hasKey
     ? 'Ask anything, by typing or with the mic. Claude answers. Switch between Opus, Sonnet, Haiku and Fable below to compare them.'
     : 'One step first: add your Claude API key in Settings. Then ask anything, by typing or with the mic.'}</p><div class="starters"></div>`);
   if (hasKey) {
@@ -646,7 +646,10 @@ const Room = { w: 0, h: 0, at: -1 };
 function bodiesRoom() {
   if (Room.w && performance.now() - Room.at < 250) return Room;
   const box = stageEl.getBoundingClientRect(), deck = deckEl.getBoundingClientRect(), k = box.height / (stageEl.offsetHeight || 1) || 1;
-  const sheet = bodyEl.dataset.sheet, inDisplay = sheet === 'dock' || bodyEl.dataset.view === 'home';
+  // (Albert, 15 Dec 2026: "the constraint box ... especially at the bottom, there's quite a bit of empty space there,
+  // where the constraint box could still extend to, but instead it blocks her") only her dock still has a display with a
+  // lower edge; at home and in a chat her bodies have the whole space down to the message strip
+  const sheet = bodyEl.dataset.sheet, inDisplay = sheet === 'dock';
   const rem = parseFloat(getComputedStyle(pageEl).fontSize) || 16;
   const display = parseFloat(getComputedStyle(deckEl).getPropertyValue('--home-deck')) || 31 * rem;
   const end = inDisplay ? deck.top + display - 0.625 * rem - 1 : deck.bottom;
@@ -761,6 +764,7 @@ function refresh() {
    the page's history, so that the back key (or a swipe back) closes the top one. */
 const open = [];
 function show(id) {
+  if (Moves.menu && Moves.menu.isOpen) Moves.menu.close('sheet');
   const node = $('#' + id);
   node.hidden = false;
   if (id === 'drawer') $('#scrim').hidden = false;
@@ -951,6 +955,12 @@ function keyNote(text, quiet = false) {
   note.classList.toggle('quiet', quiet);
   note.hidden = !text;
 }
+// (the browser is asked to keep this app's storage, the key and the chats, and never clear it to free space: Safari
+// grants it to an app opened from the Home Screen, which keeps its storage anyway; a plain Safari tab unused for seven
+// days may otherwise lose it)
+function keepStorage() {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
 async function saveKey(e) {
   e.preventDefault();
   const value = $('#key-input').value.trim();
@@ -965,6 +975,7 @@ async function saveKey(e) {
     const client = await claude();
     await client.models.retrieve(S.model);
     keyNote('The key works. Saved on this device.', true);
+    keepStorage();
   } catch (error) {
     const lib = Claude.lib;
     if (lib && error instanceof lib.AuthenticationError) {
@@ -988,8 +999,10 @@ function forgetKey() {
 }
 function setBody(on) {
   Kept.set('kaze.her', on ? null : 'off');
+  if (!on && Moves.menu && Moves.menu.isOpen) Moves.menu.close('off');
   herWhere();
   paintBody();
+  if (!chat) showEmpty();
 }
 function paintBody() {
   const on = bodyOn();
@@ -998,6 +1011,7 @@ function paintBody() {
   $('#open-moves').toggleAttribute('hidden', !on || !Moves.menu);
   $('#bar-dock').toggleAttribute('hidden', !on || !window.kazeDock);
   $('#bar-moves').toggleAttribute('hidden', !on || !Moves.menu);
+  $('#toggle-kaze span').textContent = on ? 'Hide Kaze' : 'Show Kaze';
 }
 /* Where she is drawn just now: 'on' (her visual on) or 'off' (nowhere). */
 function herWhere() {
@@ -1086,6 +1100,7 @@ function init() {
   $('#new-chat').onclick = () => { hideTop(); newChat(); };
   $('#new-btn').onclick = () => newChat();
   $('#open-settings').onclick = openSettings;
+  $('#toggle-kaze').onclick = () => closeThen(() => setBody(!bodyOn()));
   $('#open-moves').onclick = () => closeThen(openMoves);
   $('#moves-key').onclick = openMoves;
   $('#bar-moves').onclick = openMoves;
@@ -1103,6 +1118,7 @@ function init() {
   refreshChats();
   // (the address with #settings opens Settings at once: where the key is typed, never anywhere else)
   if (location.hash === '#settings') { history.replaceState(null, '', location.pathname + location.search); openSettings(); setTimeout(() => $('#key-input').focus(), 400); }
+  if (keyNow()) keepStorage();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 init();
