@@ -607,7 +607,12 @@ function seeView() {
   bodyEl.dataset.sheet = open.filter((id) => id !== 'confirm').pop() || '';
   herWhere();
   const now = `${bodyEl.dataset.view} ${bodyEl.dataset.sheet === 'dock'}`;
-  if (now !== seenView) { seenView = now; requestAnimationFrame(place); requestAnimationFrame(refresh); }
+  if (now !== seenView) {
+    seenView = now; requestAnimationFrame(place); requestAnimationFrame(refresh);
+    // (in the closet she stands in the middle, on her dots: once more when its display has grown to its size, since a
+    // step she was taking can carry her off the middle; else its dots take her as moved away and fly off)
+    if (bodyEl.dataset.sheet === 'dock') setTimeout(place, 450);
+  }
   fitHer();
   layFoot();
   seeHer();
@@ -617,8 +622,10 @@ function seeView() {
 const HER = { scale: parseFloat(getComputedStyle(pageEl).getPropertyValue('--her-scale')) || 2, tall: 175, soles: 24, head: 24, hat: 48 };
 const Her = { in: true, hat: false };
 /* Two fingers on her make HER smaller or larger (hands.js), kept on this device ('kaze.zoom'); the page never zooms. */
-const ZOOM = { least: 0.5, most: 1.4 };
-const Zoom = { want: 1, here: 1 };
+// (Albert, 15 Dec 2026: "by default, she should be like fifteen percent smaller, so she has more leeway of what she can do
+// on the screen") normal: her size before anybody resizes her
+const ZOOM = { least: 0.5, most: 1.4, normal: 0.85 };
+const Zoom = { want: ZOOM.normal, here: 1 };
 { const kept = parseFloat(Kept.get('kaze.zoom')); if (kept > 0) Zoom.want = Math.min(ZOOM.most, Math.max(ZOOM.least, kept)); }
 function zoomRoom() {
   const css = getComputedStyle(pageEl), num = (name, or) => parseFloat(css.getPropertyValue(name)) || or;
@@ -626,9 +633,47 @@ function zoomRoom() {
   const figure = HER.scale * HER.tall + (Her.hat ? HER.hat : 0);
   let room, base;
   if (sheet === 'dock') { room = num('--dock-deck', 25.5) * rem - 4.25 * rem - 7; base = num('--dock-k', 0.8); }
-  else if (view === 'home') { room = num('--home-full', 31) * rem * fit - 4.25 * rem - 7; base = fit; }
+  else if (view === 'home') { room = (parseFloat(pageEl.style.getPropertyValue('--home-deck')) || num('--home-full', 31) * rem * fit) - 4.25 * rem - 7; base = fit; }
   else { room = deckEl.clientHeight - 1.5 * rem - HER.head; base = 1; }
   return Math.max(ZOOM.least, room / (base * figure));
+}
+/* (Albert, 15 Dec 2026: "I can't zoom out on her when I'm on the computer, if I use just the touchpad") a pinch on a
+   Mac's touchpad comes as a wheel turn with ctrl held (Chrome, Edge, Firefox) or as Safari's own gesture events. Over her
+   or her display it makes her smaller or larger as two fingers do on a phone (hands.js), from the size she is shown at;
+   the page itself never zooms there. */
+function overHer(x, y) {
+  const wide = bodyEl.dataset.view === 'home' || bodyEl.dataset.sheet === 'dock';
+  return [stageEl.firstElementChild, wide ? $('#emitter') : null].some((n) => {
+    if (!n) return false;
+    const r = n.getBoundingClientRect();
+    return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  });
+}
+let zoomKeep = 0;
+function zoomBy(factor) {
+  const k = window.KazeAvatar, canvas = stageEl.firstElementChild;
+  const want = Math.round(Math.min(ZOOM.most, zoomRoom(), Math.max(ZOOM.least, Zoom.here * factor)) * 1000) / 1000;
+  if (!k || want === Zoom.here) return;
+  const was = canvas ? canvas.getBoundingClientRect() : null;      // (where she stands stays where it is)
+  Zoom.want = want;
+  zoomHere(true);
+  const wide = bodyEl.dataset.view === 'home' || bodyEl.dataset.sheet === 'dock';
+  if (was && wide && k.surface && k.stagePoint && !(k.ragdoll && k.ragdoll.busy)) {
+    k.surface('floor', { along: k.stagePoint(was.left + was.width / 2, was.top)[0] - canvas.offsetWidth / 2, now: true });
+  }
+  clearTimeout(zoomKeep);
+  zoomKeep = setTimeout(() => Kept.set('kaze.zoom', Zoom.want === ZOOM.normal ? null : String(Zoom.want)), 400);
+}
+addEventListener('wheel', (e) => {
+  if (!e.ctrlKey || bodyEl.dataset.body !== 'on' || !window.KazeAvatar || !overHer(e.clientX, e.clientY)) return;
+  e.preventDefault();
+  zoomBy(Math.exp(-e.deltaY * 0.01));
+}, { passive: false });
+const Gesture = { at: 0 };
+if (!navigator.maxTouchPoints) {      // (a Mac's Safari; on an iPad two fingers are hands.js's)
+  addEventListener('gesturestart', (e) => { if (bodyEl.dataset.body === 'on' && window.KazeAvatar && overHer(e.clientX, e.clientY)) { e.preventDefault(); Gesture.at = Zoom.here; } });
+  addEventListener('gesturechange', (e) => { if (Gesture.at) { e.preventDefault(); zoomBy(Gesture.at * e.scale / Zoom.here); } });
+  addEventListener('gestureend', (e) => { if (Gesture.at) { e.preventDefault(); Gesture.at = 0; } });
 }
 function zoomHere(quiet) {
   const here = Math.round(Math.min(Zoom.want, zoomRoom()) * 1000) / 1000;
@@ -646,10 +691,9 @@ const Room = { w: 0, h: 0, at: -1 };
 function bodiesRoom() {
   if (Room.w && performance.now() - Room.at < 250) return Room;
   const box = stageEl.getBoundingClientRect(), deck = deckEl.getBoundingClientRect(), k = box.height / (stageEl.offsetHeight || 1) || 1;
-  // (Albert, 15 Dec 2026: "the constraint box ... especially at the bottom, there's quite a bit of empty space there,
-  // where the constraint box could still extend to, but instead it blocks her") only her dock still has a display with a
-  // lower edge; at home and in a chat her bodies have the whole space down to the message strip
-  const sheet = bodyEl.dataset.sheet, inDisplay = sheet === 'dock';
+  // (her display, drawn at home and in the dock, is her room; at home it now reaches down to the words over the message
+  // strip, app.js fitHer. In a chat her bodies have the whole space down to the message strip)
+  const sheet = bodyEl.dataset.sheet, inDisplay = sheet === 'dock' || bodyEl.dataset.view === 'home';
   const rem = parseFloat(getComputedStyle(pageEl).fontSize) || 16;
   const display = parseFloat(getComputedStyle(deckEl).getPropertyValue('--home-deck')) || 31 * rem;
   const end = inDisplay ? deck.top + display - 0.625 * rem - 1 : deck.bottom;
@@ -687,7 +731,20 @@ function startLife() {
   Life.days = null;
   if (!kaze || !window.KazeLife) return;
   try { Life.days = window.KazeLife(kaze, { free: lifeFree }); } catch { Life.days = null; return; }
-  Life.timer = setInterval(() => { if (window.KazeAvatar !== kaze) { clearInterval(Life.timer); return; } try { Life.days.tick(); } catch { /* a doing her body has not: skipped */ } }, 100);
+  Life.timer = setInterval(() => { if (window.KazeAvatar !== kaze) { clearInterval(Life.timer); return; } try { Life.days.tick(); } catch { /* a doing her body has not: skipped */ } roam(); }, 100);
+}
+/* (Albert, 15 Dec 2026: "she should be interacting like on a normal screen. So she should be walking around and doing all
+   of the stuff she's normally doing instead of just standing there. And only if you go into the closet, she should like
+   stand in the center") her body's own wandering does not start in this page, so the page sends her: every 6 to 14 s,
+   while her life is free (nothing open over her, nobody has her, she is in her place) and she is doing nothing of her
+   own, she walks to another spot of her floor, at home in her display and in a chat along the strip under the answer. */
+const Roam = { next: 0 };
+function roam() {
+  const k = window.KazeAvatar, canvas = stageEl.firstElementChild, now = performance.now();
+  if (!k || !canvas || typeof k.walkTo !== 'function' || now < Roam.next) return;
+  Roam.next = now + 6000 + Math.random() * 8000;
+  if (!lifeFree() || k.activity || (k.surface && k.surface() !== 'floor')) return;
+  k.walkTo(Math.random() * Math.max(0, stageEl.clientWidth - canvas.offsetWidth));
 }
 function seeHer() {
   const on = herRoom();
@@ -726,6 +783,11 @@ function fitHer() {
   if (fit > 0.97) fit = 1;
   fit = Math.round(fit * 100) / 100;
   if (pageEl.style.getPropertyValue('--fit') !== String(fit)) { pageEl.style.setProperty('--fit', String(fit)); requestAnimationFrame(place); }
+  // (Albert, 15 Dec 2026: "by default, bring back the dock for her so it's clear what are her restrictions", after "there's
+  // quite a bit of empty space there, where the constraint box could still extend to") her display at home is as tall as
+  // the screen leaves above the words under it, never less than it was: the words sit right over the message strip
+  const deck = `${Math.round(Math.max(full * fit, chatEl.clientHeight - text - (short.matches ? 4.5 : 3) * rem))}px`;
+  if (pageEl.style.getPropertyValue('--home-deck') !== deck) pageEl.style.setProperty('--home-deck', deck);
   zoomHere();
 }
 /* Her place ends where the message strip begins (the strip grows with what is typed). */

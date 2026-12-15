@@ -1,0 +1,31 @@
+# Kaze chat: state (16 Dec 2026, ~00:30)
+
+Live: https://tastybebe.github.io/kaze-chat/ (GitHub Pages from `main`; every push republishes in ~1 min).
+Repo TastyBeBe/kaze-chat is PUBLIC on purpose (Pages on a free plan). The Claude key is never in the repo or the site:
+each device pastes it into Settings (localStorage `kchat.key`); `tools/build_site.py` refuses to build if a key-like string appears.
+
+## Albert's open requests (15-16 Dec)
+1. Her display box back at home by default, as tall as the free space above "Meet Kaze" (app.js fitHer sets `--home-deck`;
+   bodiesRoom = the box). DONE locally, not yet published.
+2. In the closet (projection dock) she stands in the middle (seeView: place() again 450 ms after the dock opens, else its
+   dots take her as "away" and fly off = the "weird dots" he saw). DONE locally.
+3. Outside the closet she should walk about and live (her own wander did not fire in this app): page-driven roam,
+   walkTo a random spot every 6-14 s while lifeFree(). IN PROGRESS.
+4. 15 % smaller by default: ZOOM.normal 0.85 (hands.js stores null at normal). DONE locally.
+5. Touchpad pinch on a Mac resizes her (ctrl+wheel; Safari gesture events when no touch points); pinch starts from the
+   SHOWN size (hands.js z0 = min(want, here)). DONE locally, not yet tested.
+6. File uploads like normal Claude (images, PDFs, text). NOT STARTED. Plan: Files API (client.files.upload, no beta),
+   messages carry {type:'image'|'document', source:{type:'file', file_id}}; chats keep only file ids; deleting a chat
+   deletes its files.
+7. iPad Air (UDID 00008112-00024951217BA01E): open the app there ONLY after ChatGPT says it has finished ALL its iPad
+   work. ChatGPT chat "Check iPad access and control options" = ~/.codex/sessions/2026/12/15/rollout-2026-12-15T20-53-31-01a27b44-6a7c-7d60-92d9-8ded253880b0.jsonl.
+   A watcher (scratchpad chatgpt/wait_for_chatgpt.py, background) exits when its turn ends + 3 quiet min. Then: send ONE
+   message via `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex exec resume 01a27b44-6a7c-7d60-92d9-8ded253880b0 "<msg>"`
+   (check no new task_started first), and only on its "finished" run
+   `xcrun devicectl device process launch --device 00008112-00024951217BA01E --payload-url https://tastybebe.github.io/kaze-chat/ com.apple.mobilesafari`.
+
+## Done earlier today
+- iPhone 14 Pro (00008120-00121CE12188C01E): app opened in Safari; Albert adds it to the Home Screen and pastes the key himself.
+- Measured (M1 Pro, headless Chrome, iPad size, 20 s each): Kaze on 0.8-6.3 % main thread, 6-27 % CPU of one core
+  (all Chrome, software drawing); off ~1 % / ~3 %.
+- Hide Kaze / Show Kaze in the menu; moves menu closes when any sheet opens; key storage asked to persist.

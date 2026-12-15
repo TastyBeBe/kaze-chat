@@ -202,7 +202,9 @@
     if (hold && !hold.dead && k.ragdoll) k.ragdoll.up(0, 0);          // (a finger had her: let go gently, she rights herself where she is)
     hold = null;
     const [a, b] = [...fingers.values()];
-    pinch = { d0: Math.max(PINCH.least, Math.hypot(b.x - a.x, b.y - a.y)), z0: Zoom.want };
+    // (from the size she is SHOWN at: a size asked for that her place has no room for would leave his fingers nothing to
+    // take her smaller with until they had gone below what her place allows)
+    pinch = { d0: Math.max(PINCH.least, Math.hypot(b.x - a.x, b.y - a.y)), z0: Math.min(Zoom.want, Zoom.here) };
     bodyEl.dataset.pinch = 'on';
   }
   function pinchMove() {
@@ -225,7 +227,7 @@
   function endPinch() {
     pinch = null;
     delete bodyEl.dataset.pinch;
-    Kept.set('kaze.zoom', Zoom.want === 1 ? null : String(Zoom.want));
+    Kept.set('kaze.zoom', Zoom.want === ZOOM.normal ? null : String(Zoom.want));
     zoomHere();
   }
 
