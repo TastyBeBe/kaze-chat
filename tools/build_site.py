@@ -11,10 +11,12 @@ the folder in front of every such path, then checks two things before anything i
   python3 tools/build_site.py --base /kaze-chat/ --out _site
 """
 import argparse
+import os
 import pathlib
 import re
 import shutil
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB = ROOT / 'web'
@@ -58,6 +60,16 @@ def main():
             for n, line in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
                 if LEFT.search(line):
                     sys.exit(f'a root path is left in {f.relative_to(out)}:{n}')
+
+    # (each publish names its own scripts and sheets: a browser that still holds the last version's files, which GitHub
+    # Pages lets it keep ten minutes, never mixes them with this one's. Her body's modules are left as they are: one
+    # module under two addresses would be loaded twice)
+    ver = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
+    page = out / 'index.html'
+    html, n = re.subn(r'((?:src|href)="[^"?]*/static/[a-z-]+\.(?:js|css))"', r'\1?v=' + ver + '"', page.read_text(encoding='utf-8'))
+    if n < 10:
+        sys.exit(f'index.html: expected the page\'s scripts and sheets to stamp, found {n}')
+    page.write_text(html, encoding='utf-8')
 
     bad = []
     for f in out.rglob('*'):
