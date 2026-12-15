@@ -15,7 +15,10 @@ sounds.
 - **Dictation:** the red mic uses the browser's own speech recognition, which is free. It works in Safari on iPad and
   Mac and in Chrome and Edge, and writes what it hears into the message box. Nothing is ever spoken aloud.
 - **Chats** are kept on the device (localStorage) and can be deleted from the menu.
-- **Kaze:** four quick taps on her, or the MOVES key, open her moves. DOCK opens her closet.
+- **Kaze** roams free, only over empty space: at home over the open area above "Meet Kaze"; in a chat over the
+  empty strip under the last answer. She steps out while the chat is scrolled up or the screen is short (the
+  keyboard is up), so no answer and nothing typed is ever under her. Her moves and her closet (dock) are the two
+  icons in the top bar; four quick taps on her also open her moves.
 
 ## Run it on this Mac
 
