@@ -1,0 +1,73 @@
+/* Kaze chat: what a plain Claude chat needs on top of the phone app's own sheet of styles (style.css, release 1.3.8,
+   unchanged). Same colours, faces and keys. */
+
+/* ---------- her moves: a key under her dock key on the home screen ---------- */
+#moves-key { position: absolute; right: 1.5rem; top: 4.5rem; height: 2.75rem; padding: 0 .75rem 0 .5rem; display: none; align-items: center; gap: .5rem;
+  pointer-events: auto; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--soft);
+  font: 700 .875rem/1 var(--dots); letter-spacing: .08em; text-transform: uppercase; }
+#moves-key::after { content: ""; position: absolute; inset: -.3125rem; }
+#moves-key svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#moves-key:active { transform: scale(.96); background: var(--surface-2); }
+body[data-view="home"]:is([data-sheet=""], [data-sheet="drawer"])[data-body="on"] #moves-key { display: inline-flex; }
+#dock-key[hidden] + #moves-key, #dock-key[hidden] ~ #moves-key { top: 1.125rem; }
+
+/* ---------- the message strip: the model picker and a new chat ---------- */
+.composer-top { gap: .5rem; }
+#models { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+#models::-webkit-scrollbar { display: none; }
+#models button { min-width: 0; padding: .4375rem .75rem; }
+.input-row.no-mic { grid-template-columns: 1fr auto; }
+.send.stop { background: var(--text); color: var(--bg); }
+
+/* ---------- an answer ---------- */
+.answer.alt { border-top: 1px dashed var(--line); padding-top: 1rem; }
+.alt-head { margin: 0; color: var(--muted); font: 700 .75rem/1.2 var(--dots); letter-spacing: .08em; text-transform: uppercase; }
+.answer .meta { display: flex; align-items: center; gap: .25rem; min-height: 2.5rem; margin-top: -.375rem; }
+.answer .meta .copy { margin-left: .125rem; color: var(--muted); }
+.answer .meta .copy svg { fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+/* Claude's thought process: folded under its own line, opened by a tap */
+.thoughts { border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); }
+.thoughts summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem;
+  color: var(--muted); font: 700 .75rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.thoughts summary::-webkit-details-marker { display: none; }
+.thoughts summary::before { content: ""; width: .4375rem; height: .4375rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform .2s var(--out); }
+.thoughts[open] summary::before { transform: rotate(45deg); }
+.thoughts .prose { padding: 0 1rem .875rem; color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+
+/* what Claude writes: code, tables, quotes, rules and links in the app's colours */
+.prose { line-height: 1.55; }
+.prose a { color: var(--text); text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: .2em; }
+.prose code { font: 500 .875em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: .3125rem; padding: .0625rem .3125rem; color: var(--text); }
+.prose pre.code { margin: 0 0 .75rem; padding: .875rem 1rem; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem;
+  -webkit-overflow-scrolling: touch; }
+.prose pre.code code { display: block; padding: 0; border: 0; background: none; font-size: .8125rem; line-height: 1.55; white-space: pre; color: var(--soft); }
+.prose pre.code[data-lang]::before { content: attr(data-lang); display: block; margin: -.125rem 0 .5rem; color: var(--muted);
+  font: 700 .6875rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.prose blockquote { margin: 0 0 .75rem; padding: .125rem 0 .125rem 1rem; border-left: 2px solid var(--signal); color: var(--soft); }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 1rem 0; }
+.prose .table { margin: 0 0 .75rem; overflow-x: auto; border: 1px solid var(--line); border-radius: .625rem; }
+.prose table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.prose th, .prose td { padding: .5rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.prose th { color: var(--text); font-weight: 650; background: var(--surface); }
+.prose tr:last-child td { border-bottom: 0; }
+.prose em { font-style: italic; }
+
+/* ---------- the same question to another model ---------- */
+.compare { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-top: -.25rem; }
+.compare-label { margin-right: .25rem; color: var(--muted); font: 700 .75rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.compare-key { position: relative; height: 2.25rem; padding: 0 .875rem; border: 1px solid var(--line); border-radius: .5rem; color: var(--soft);
+  font: 700 .75rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; transition: background-color .16s var(--out), transform .16s var(--out); }
+.compare-key::after { content: ""; position: absolute; inset: -.25rem 0; }
+.compare-key:active { background: var(--surface-2); transform: scale(.97); }
+
+/* ---------- settings: the API key ---------- */
+.key-row { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem; align-items: center; }
+.key-row input { min-width: 0; height: 3rem; padding: 0 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem; color: var(--text);
+  font: 500 .9375rem/1 ui-monospace, "SF Mono", Menlo, monospace; outline: none; caret-color: var(--text); }
+.key-row input:focus { border-color: var(--text); }
+.key-row input::placeholder { color: var(--muted); font-family: var(--sans); }
+#key-forget { justify-self: start; padding: 0 .25rem; height: 2.75rem; color: var(--warn); }
+.set-text .set-note:not(.quiet) { color: var(--warn); }

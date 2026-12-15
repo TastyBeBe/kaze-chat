@@ -1,0 +1,502 @@
+/* Meet Kaze: the instrument (look A, Albert's pick of 20 Nov 2026). A matte black face where only true readings
+   light up, and one red key that listens. Dot-matrix readouts (Doto) for short capitals and numerals; one workhorse
+   face (Hubot Sans) for all reading; the name in Michroma. White means selected or on; red (#ff3d6e) is the key that
+   listens, her state while she works, and the knob of a switch that is on; amber is a caution. The dot grid shows
+   only inside her display. Dark by use: a phone held at night or in an emergency.
+   One sheet, written out whole (it was b.css + a.css + dock.css on the design page, server/web/design/). */
+
+/* ---------- faces (bundled; SIL OFL 1.1, each licence beside its file) ---------- */
+@font-face { font-family: "Doto"; src: url("/static/vendor/fonts/doto/Doto.woff") format("woff"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Hubot Sans"; src: url("/static/vendor/fonts/hubotsans/HubotSans.woff") format("woff"); font-weight: 200 900; font-stretch: 75% 125%; font-display: block; }
+/* (the reading face draws its zero with a bar, so "+420" reads like "+428": every zero of the reading face comes
+   from Kaze Zero instead, Hubot Sans's own zero with the bar taken out; tools/page/make_zero.py) */
+@font-face { font-family: "Kaze Zero"; src: url("/static/vendor/fonts/kazezero/KazeZero.woff") format("woff"); font-weight: 200 900; font-stretch: 75% 125%; font-display: block; unicode-range: U+30; }
+@font-face { font-family: "Michroma"; src: url("/static/vendor/fonts/michroma/Michroma.woff") format("woff"); font-weight: 400; font-display: block; }
+
+:root {
+  --bg: #0a0a0b; --surface: #121214; --surface-2: #1b1b1e; --line: #2c2c31; --line-soft: #1f1f23; --window: #0e0e10;
+  --text: #f1eff0; --soft: #d6d4d8; --muted: #9c99a3; --mark: #6f6c78;
+  --accent: #ff3d6e; --accent-ink: #1c0711; --signal: #ff3d6e; --warn: #ffb35c;
+  --her: #f1eff0; --her-bright: #ffffff; --her-line: rgb(241 239 240 / .22); --her-wash: rgb(241 239 240 / .07);
+  --sans: "Kaze Zero", "Hubot Sans", system-ui, sans-serif; --dots: "Doto", ui-monospace, monospace;
+  --out: cubic-bezier(.23, 1, .32, 1); --sheet: cubic-bezier(.32, .72, 0, 1);
+  /* her: how large she is made (read by the page's script). About her size in her viewer: her figure stands 350 CSS
+     pixels tall at 2, soles to horns (Albert, 21 Nov 2026: "she should be approximately the same size as she is
+     currently in the viewer, so she can cover like a good chunk of the phone when she's there"; until then 1.3, and
+     .425 of that in a chat). She is shown at her made size at home and in a chat, and at a share of it where the
+     screen has other work: --dock-k in the dock (its keys need the room), --plan-k at the plan's foot, --aside-k
+     beside the plot of his voice, --fit wherever the screen is short (the keyboard is up: the page's script sets it). */
+  --her-scale: 2; --fit: 1; --dock-k: .8; --plan-k: .8; --aside-k: .5;
+  /* (his two fingers on her: a factor on how large she is drawn in every place, from .5 to 1.4, kept on the device; the
+     page's script sets it, as large as he asked or as large as the place has room for her: app.js Zoom, zoomHere) */
+  --zoom: 1;
+  /* her display: tall enough at home for the tallest thing she wears (the tip of her party hat and its glow stay
+     inside), lower in the dock; the pitch of its dot grid */
+  --home-full: 31rem; --home-deck: calc(var(--home-full) * var(--fit)); --dock-deck: 25.5rem; --dock-head: 5.25rem; --grid: 7px;
+  /* her place, in her own pixels as she is made: --her-side how far her stage reaches past the screen's sides (her
+     picture is wider than she is: with it she can stand close to a side; since she can be grabbed her picture is 270
+     of her pixels across, not 200, her.js RAG_BOX: 35 more of empty picture on each side, so her stage reaches 35 more
+     past each side and she stands exactly where she stood); --her-wide the room she takes at the right in a chat, kept
+     free of words (as large as she is drawn). (How tall the room under the last words is, the page's script works
+     out: layFoot.) */
+  --her-side: calc(var(--her-scale) * 75px - 1.25rem); --her-wide: calc(13rem * var(--zoom));
+  color-scheme: dark;
+}
+/* (her display's height is a length that can be moved: opening the dock, it changes) */
+@property --home-deck { syntax: "<length>"; inherits: true; initial-value: 496px; }
+/* (how large she is drawn in a place is a number the page's script can read) */
+@property --k { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 400 1rem/1.55 var(--sans); font-stretch: 100%; letter-spacing: .004em; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; font-variant-numeric: tabular-nums; }
+/* the page never zooms (Albert, 22 Nov 2026: "when I try to zoom in in the app, it just zooms in like I was in the
+   browser"): a finger pans, two fingers on her make her larger or smaller (hands.js), nothing else */
+html { touch-action: pan-x pan-y; }
+::selection { background: var(--text); color: var(--bg); }
+button, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--her); outline-offset: 2px; border-radius: .5rem; }
+svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+[hidden] { display: none !important; }
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes fade { from { opacity: 0; } }
+
+#app { position: relative; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; max-width: 46rem; margin: 0 auto; overflow: hidden; }
+
+/* ---------- the top strip: the menu key, the name, her state ---------- */
+.bar { display: flex; align-items: center; gap: .375rem; padding: calc(.5rem + env(safe-area-inset-top)) .75rem .5rem .5rem; position: relative; z-index: 6; border-bottom: 1px solid var(--line-soft); }
+.icon-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: .625rem; color: var(--muted); transition: background-color .16s var(--out), color .16s var(--out), transform .16s var(--out); }
+.icon-btn:active { background: var(--surface-2); color: var(--text); transform: scale(.96); }
+.icon-btn.small { position: relative; width: 2.5rem; height: 2.5rem; }
+.icon-btn.small::after { content: ""; position: absolute; inset: -.125rem; }      /* (2.5rem to look at, 2.75rem to press) */
+.icon-btn.small svg { width: 1.25rem; height: 1.25rem; }
+/* the name: Michroma, MEET quieter than KAZE */
+.wordmark { margin: 0; min-width: 0; overflow: hidden; white-space: nowrap; display: flex; gap: .5em; align-items: baseline; font: 400 1.125rem/1 "Michroma", var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.wordmark .meet { color: var(--muted); }
+.wordmark .name { position: relative; }
+.wordmark.small { font-size: 1rem; }
+/* the one authored moment: her name tears for an instant when she starts to answer */
+.wordmark.glitch .name::before, .wordmark.glitch .name::after { content: "Kaze"; position: absolute; inset: 0; }
+.wordmark.glitch .name::before { color: var(--accent); animation: slice-a .45s steps(2, end) 1; }
+.wordmark.glitch .name::after { color: var(--text); animation: slice-b .45s steps(2, end) 1; }
+@keyframes slice-a { 0% { clip-path: inset(10% 0 55% 0); transform: translateX(-3px); } 40% { clip-path: inset(60% 0 8% 0); transform: translateX(3px); } 80% { clip-path: inset(30% 0 40% 0); transform: translateX(-2px); } 100% { clip-path: inset(0 0 100% 0); } }
+@keyframes slice-b { 0% { clip-path: inset(62% 0 6% 0); transform: translateX(3px); } 40% { clip-path: inset(8% 0 62% 0); transform: translateX(-3px); } 80% { clip-path: inset(45% 0 25% 0); transform: translateX(2px); } 100% { clip-path: inset(0 0 100% 0); } }
+/* her state: FAST / READY. The model's name in dot-matrix, the word in the reading face (the dot-matrix face draws
+   a full stop and a colon as crosses, so nothing with either is set in it) */
+.state { margin-left: auto; flex: none; white-space: nowrap; display: flex; align-items: center; gap: .4375rem; min-height: 2.75rem; padding: 0 .375rem 0 1rem; font: 700 .875rem/1 var(--dots); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+#state-model { color: var(--muted); }
+#state-model::after { content: " /"; }
+#state-text { font: 700 .75rem/1 var(--sans); letter-spacing: .1em; }
+/* her dock's key in the bar while she lives on his screen (app.js herWhere: data-body "screen"), at the right by her state */
+#bar-dock { margin-left: auto; flex: none; }
+#bar-dock:not([hidden]) + .state { margin-left: 0; }
+.dot { width: .5rem; height: .5rem; border-radius: 1px; background: var(--muted); }
+.state[data-state="ready"] .dot { background: var(--text); }
+.state[data-state="working"] .dot { background: var(--accent); animation: pulse 1s steps(2, end) infinite; }
+.state[data-state="offline"] .dot { background: var(--warn); }
+
+/* ---------- her place ----------
+   #deck lies over the conversation, from the top strip to the message strip, and never takes a tap (but for the DOCK
+   key). At home her display is drawn in it and she stands large on her emitter; in a chat she stands as large on the
+   message strip's edge, at the right, while the conversation is at its end (the page's script: she steps out while
+   words are under her place); in the plan she stands at the sheet's foot; in the dock her display glides under the
+   sheet's title. --k is how large she is drawn there (1: as she was made), times his two fingers' --zoom. Her soles
+   are 27 of her own pixels above her stage's lower edge: each place puts that edge where her soles belong (--her-v:
+   where her stage's lower edge is seen, from the top of #deck), and her stage's upper edge where the room she is
+   thrown in ends (--her-d: the inside of her display's top edge at home and in the dock, the top strip's edge in a
+   chat and in the plan): she bounces off it (her bodies, hands.js), and her soles stay where they were. */
+#deck { position: absolute; left: 0; right: 0; top: 3.75rem; bottom: var(--composer, 7.875rem); pointer-events: none; z-index: 5; overflow: hidden; transition: --home-deck .36s var(--sheet), top .36s var(--sheet); }
+#deck .her { position: absolute; left: 0; bottom: 0; width: calc(100% / var(--k)); height: 100%; --k: var(--zoom); --her-v: calc(100% + var(--her-scale) * var(--k) * 27px - 1.5rem); --her-d: 0px; transform-origin: left bottom; transform: translateY(calc(var(--her-v) - 100%)) scale(var(--k)); transition: transform .5s var(--sheet), opacity .2s var(--out); }
+/* (while two fingers resize her she follows them at once) */
+body[data-pinch="on"] #deck .her { transition: opacity .2s var(--out); }
+/* (her stage reaches past the screen's sides by the empty part of her picture, so she can stand close to a side) */
+#kaze-stage { position: absolute; top: calc(100% - (var(--her-v) - var(--her-d)) / var(--k)); bottom: 0; left: calc(-1 * var(--her-side)); right: calc(-1 * var(--her-side)); }
+/* (in her display: her soles 3rem above its lower edge, on her emitter) */
+body[data-view="home"] #deck .her { --k: calc(var(--fit) * var(--zoom)); --her-v: calc(var(--home-deck) - 3.625rem + var(--her-scale) * var(--k) * 27px); --her-d: calc(.625rem + 1px); }
+/* (while he talks she steps aside, smaller, and the plot of his voice owns the display) */
+body[data-voice="on"][data-view="home"] #deck .her { --k: calc(var(--aside-k) * var(--fit) * var(--zoom)); }
+/* in a chat her stage is the right of the screen alone: she stands there and does not walk across the words (her
+   soles 1.5rem over the message strip's edge at any size) */
+body[data-view="chat"]:not([data-sheet="dock"]):not([data-sheet="plan"]) #kaze-stage { left: auto; right: calc(-1 * var(--her-side) - 2.125rem); width: calc(var(--her-scale) * 270px + 1.5rem); }
+/* She steps out and in her own way: in slices, in steps (as every light on this instrument steps). Out: while words
+   are under her place, the screen is short, or the chat holds an answer of which nothing may be hidden. */
+body[data-her="out"] #deck .her { opacity: 0; animation: her-out .2s steps(1, end) 1; }
+body[data-her="in"][data-view="chat"] #deck .her { animation: her-in .22s steps(1, end) 1; }
+@keyframes her-out { 0% { opacity: 1; clip-path: inset(0 0 0 0); } 30% { opacity: 1; clip-path: inset(6% 0 52% 0); translate: -6px 0; } 60% { opacity: .8; clip-path: inset(44% 0 24% 0); translate: 7px 0; } 85% { opacity: .5; clip-path: inset(72% 0 5% 0); translate: -3px 0; } 100% { opacity: 0; clip-path: inset(0 0 100% 0); } }
+@keyframes her-in { 0% { opacity: 0; clip-path: inset(100% 0 0 0); } 25% { opacity: .5; clip-path: inset(70% 0 6% 0); translate: 5px 0; } 55% { opacity: .85; clip-path: inset(30% 0 38% 0); translate: -6px 0; } 80% { opacity: 1; clip-path: inset(4% 0 60% 0); translate: 3px 0; } 100% { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+/* her display: the only place where the dot grid shows; marks on its four real corners */
+body[data-view="home"] #deck::before, body[data-sheet="dock"] #deck::before { content: ""; position: absolute; left: .875rem; right: .875rem; top: .625rem; height: calc(var(--home-deck) - 1.25rem); border: 1px solid var(--line); border-radius: .625rem; background: radial-gradient(circle, rgb(255 255 255 / .13) .75px, transparent 1.1px) -1px -1px / var(--grid) var(--grid), var(--window); }
+body[data-view="home"] #deck::after, body[data-sheet="dock"] #deck::after, body[data-sheet="plan"] #deck::after { --c: var(--mark); content: ""; position: absolute; left: .375rem; right: .375rem; top: .125rem; height: calc(var(--home-deck) - .25rem); background: linear-gradient(var(--c), var(--c)) left top / .625rem 1px, linear-gradient(var(--c), var(--c)) left top / 1px .625rem, linear-gradient(var(--c), var(--c)) right top / .625rem 1px, linear-gradient(var(--c), var(--c)) right top / 1px .625rem, linear-gradient(var(--c), var(--c)) left bottom / .625rem 1px, linear-gradient(var(--c), var(--c)) left bottom / 1px .625rem, linear-gradient(var(--c), var(--c)) right bottom / .625rem 1px, linear-gradient(var(--c), var(--c)) right bottom / 1px .625rem; background-repeat: no-repeat; }
+
+/* the plot of his voice (a canvas the page's script draws while he talks): it owns her display */
+#meter { position: absolute; inset: 0; width: 100%; height: 100%; }
+body[data-view="home"] #meter { left: .9375rem; right: .9375rem; top: .6875rem; width: calc(100% - 1.875rem); height: calc(var(--home-deck) - 1.375rem); border-radius: .5625rem; }
+
+/* her emitter: lit dots of the display's own grid under her feet, wherever in her display she stands (drawn by
+   dock.js on a canvas that lies exactly on the display's grid: a ring, a faint disc inside it, a wider faint ring; a change of what she wears or holds is
+   projected: a ring runs out over the floor and the grid lights row by row up to over her head, in steps) */
+#emitter { position: absolute; left: .875rem; top: .625rem; width: calc(100% - 1.75rem); height: calc(var(--home-deck) - 1.25rem); border: 1px solid transparent; border-radius: .625rem; pointer-events: none; opacity: 0; transition: opacity .25s var(--out); }
+body[data-view="home"]:is([data-sheet=""], [data-sheet="drawer"]) #emitter, body[data-sheet="dock"] #emitter, body[data-sheet="plan"] #emitter { opacity: 1; }
+body[data-voice="on"][data-view="home"]:not([data-sheet="dock"]):not([data-sheet="plan"]) #emitter { opacity: 0; }
+/* (8 Dec 2026, Albert: the dots "should just disappear the moment you move her", then "fly into space and then fade away, like fly to
+   different sides ... and for the appearing ... the opposite") in the dock the emitter's dots fly off and back on its own canvas
+   (dock.js FLY, DOCKED): the canvas itself stays seen, as at home */
+
+/* her line: what she is doing, top left of her display; the seconds he has talked, top right */
+#plate { position: absolute; left: 1.75rem; top: 1.375rem; max-width: 6.75rem; margin: 0; font-size: .8125rem; line-height: 1.35; color: var(--soft); opacity: 0; transition: opacity .2s var(--out); }
+body[data-view="home"] #plate { opacity: 1; }
+body[data-voice="on"] #plate { opacity: 0; }
+#clock { position: absolute; right: 1.75rem; top: 1.375rem; margin: 0; text-align: right; font: 700 1.5rem/1 var(--sans); letter-spacing: 0; color: var(--text); }
+body[data-view="chat"] #clock { display: none; }
+
+/* the key to her dock, top right of her display on the home screen */
+#dock-key { position: absolute; right: 1.5rem; top: 1.125rem; height: 2.75rem; padding: 0 .75rem 0 .5rem; display: none; align-items: center; gap: .5rem; pointer-events: auto; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--soft); font: 700 .875rem/1 var(--dots); letter-spacing: .08em; text-transform: uppercase; transition: transform .12s var(--out), background-color .16s var(--out); }
+#dock-key::after { content: ""; position: absolute; inset: -.3125rem; }
+#dock-key svg { width: 1.6875rem; height: 1.6875rem; fill: currentColor; stroke: none; }
+#dock-key:active { transform: scale(.96); background: var(--surface-2); }
+body[data-view="home"]:is([data-sheet=""], [data-sheet="drawer"]):not([data-voice="on"]) #dock-key { display: inline-flex; }
+
+/* In a chat she lives as she does on his screen over any other app (kaze-app-10; Albert, 1 Dec 2026: "when you're
+   inside of like a chat ... there shouldn't be the dock, cause I should be essentially just walking around like she
+   would in any other app. Just make sure that she doesn't walk over your keyboard"): no dock (until then a strip of
+   lit dots, her emitter, along the message strip's edge under her feet), she walks on the strip's edge, does her own
+   doings (life.js), and stays wherever he scrolls and while he types (the keyboard's room is never hers: the page ends
+   above it). As large as at home; at the conversation's end its foot is as tall as she is, so its last words end over
+   her head (the page's script: herRoom, layFoot). Over an answer where nothing may hide a word (the library's own
+   pages: medicine, a crisis, poisoning; fixed first-aid steps; a help line; an error) she is not drawn at all while one
+   is in the chat. */
+body[data-view="chat"]:not([data-sheet="dock"]):not([data-sheet="plan"]) #deck { z-index: 7; }
+body[data-view="chat"]:not([data-sheet="dock"]):not([data-sheet="plan"]) #emitter { display: none; }
+
+/* in the plan she asks the questions: she stands at the foot of the sheet, on a strip of her display with its marks
+   (not while the screen is short: the keyboard is up) */
+body[data-sheet="plan"] #deck { z-index: 21; bottom: 1.25rem; }
+body[data-sheet="plan"] #deck .her { --k: calc(var(--plan-k) * var(--zoom)); --her-v: calc(100% + var(--her-scale) * var(--k) * 27px - 3.8125rem); --her-d: 0px; }
+body[data-sheet="plan"] #deck::before { display: none; }
+body[data-sheet="plan"] #deck::after { top: auto; bottom: 0; height: 7.25rem; }
+body[data-sheet="plan"] #emitter { top: auto; bottom: .375rem; height: 6.5rem; border-color: var(--line); background: var(--window); }
+body[data-sheet="plan"] #plate { display: none; }
+@media (max-height: 43rem) { body[data-sheet="plan"] #deck { display: none; } }
+
+/* in the dock her display stays above the sheet's keys (lower than at home: the keys need the room) */
+body[data-sheet="dock"] #deck { --home-deck: var(--dock-deck); }
+body[data-sheet="dock"][data-view] #deck { z-index: 21; top: var(--dock-head); bottom: 0; }
+body[data-sheet="dock"][data-view] #deck .her { --k: calc(var(--dock-k) * var(--zoom)); --her-v: calc(var(--home-deck) - 3.625rem + var(--her-scale) * var(--k) * 27px); --her-d: calc(.625rem + 1px); }
+body[data-sheet="dock"] #meter, body[data-sheet="dock"] #plate, body[data-sheet="dock"] #clock { display: none; }
+
+/* her visual switched off (Settings, "Kaze in the app"): nothing of her place is drawn, her body is not made at all,
+   and the home screen is the question and its starters as rows on hairlines */
+body:is([data-body="off"], [data-body="screen"]) #deck { display: none; }
+body:is([data-body="off"], [data-body="screen"]) .empty { padding-top: 1.5rem; }
+body:is([data-body="off"], [data-body="screen"]) .starters { display: grid; margin: .5rem 0 0; padding: 0; overflow: visible; border-top: 1px solid var(--line); }
+body:is([data-body="off"], [data-body="screen"]) .starters button { width: auto; min-height: 3.375rem; gap: .75rem; padding: .5rem .25rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 1rem; line-height: 1.55; }
+body:is([data-body="off"], [data-body="screen"]) .starters button:active { background: var(--surface); transform: none; }
+body:is([data-body="off"], [data-body="screen"]) .starters svg { display: block; width: 1.125rem; height: 1.125rem; color: var(--muted); }
+body:is([data-body="off"], [data-body="screen"]) .starters .plan svg { width: 1.25rem; height: 1.25rem; color: var(--text); }
+
+/* ---------- the home screen: her display, the question, one row of preset keys ----------
+   The conversation's foot (--foot, the page's script) is what her place needs under the last words: all of her zone
+   while she stands in a chat with nothing beside her, less by as much as the passages beside her take, and a small
+   one where she is not drawn. */
+#chat { overflow-y: auto; padding: 1rem .875rem var(--foot, 2.5rem); display: flex; flex-direction: column; gap: 1.25rem; }
+body[data-view="home"] #chat { padding-bottom: 1rem; overflow: hidden; }
+.empty { margin: 0; padding: calc(var(--home-deck) + 1rem) .125rem 0; display: grid; gap: .5rem; transition: opacity .25s var(--out); }
+body[data-voice="on"] .empty { opacity: .22; }
+.empty h2 { font: 650 1.5rem/1.2 var(--sans); letter-spacing: -.012em; margin: 0; text-wrap: balance; }
+.empty p { margin: 0 0 .25rem; color: var(--muted); font-size: .9375rem; line-height: 1.45; max-width: 36ch; }
+/* the starters: preset keys in one row that is swiped sideways and snaps (as a long row of the dock's keys is); the
+   row runs to the screen's edges, so a key further along shows that there are more */
+.starters { display: flex; gap: .375rem; margin: 0 -1rem; padding: 0 1rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 1rem; overscroll-behavior-x: contain; }
+.starters::-webkit-scrollbar { display: none; }
+.starters button { flex: 0 0 auto; width: 10.75rem; min-height: 4rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; text-align: left; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); font-size: .9375rem; line-height: 1.3; scroll-snap-align: start; transition: background-color .16s var(--out), transform .12s var(--out); }
+.starters button:active { background: var(--surface-2); transform: scale(.97); }
+.starters svg { display: none; }
+.starters .plan svg { display: block; width: 1.25rem; height: 1.25rem; color: var(--text); }
+/* (the screen is short: the keyboard is up. Her display is as low as the screen allows, and the home text is the
+   question alone) */
+@media (max-height: 43rem) { .empty p, .starters { display: none; } }
+
+/* ---------- the conversation: a stack of readings, not bubbles ---------- */
+.question { background: none; border-bottom: 1px solid var(--line); padding: 0 .125rem .75rem; font-weight: 650; white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer { display: grid; gap: .875rem; }
+.status { color: var(--muted); font-size: .9375rem; display: flex; align-items: center; gap: .625rem; }
+.status::before { content: ""; width: .5rem; height: .5rem; border-radius: 1px; background: var(--signal); animation: pulse .8s steps(2, end) infinite; }
+/* (worker 12; Albert, 22 Nov: "after she first she's thinking ... coming up with the answer and then she writes it up
+   gradually") her thinking state while she reads, searches and reads her library: the status line shimmers until her
+   first words come; then her words are written out with a caret at their end while more is coming */
+.status.thinking { color: var(--soft); animation: thinking 1.6s ease-in-out infinite; }
+.status.thinking::before { animation: pulse .8s steps(2, end) infinite, thinking-dot 1.6s ease-in-out infinite; }
+@keyframes thinking { 50% { color: var(--muted); } }
+@keyframes thinking-dot { 50% { transform: scale(.6); } }
+.answer.writing .spoken p::after,
+.answer.writing .details > p:last-child::after,
+.answer.writing .details > :is(ol, ul):last-child > li:last-child::after { content: ""; display: inline-block; width: .5em; height: 1em; margin-left: .125em; vertical-align: -.125em; background: var(--signal); animation: pulse .8s steps(2, end) infinite; }
+.answer.writing:has(.details) .spoken p::after { content: none; }
+/* a leaflet's blocks come on one after another (app.js setLeaflet) */
+.arrive { animation: arrive .42s var(--out) both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(.375rem); } }
+/* a stopped answer: what is above it was not checked. Amber, the colour of a caution, and the key that carries on */
+.status.stopped { color: var(--warn); font-size: 1rem; line-height: 1.45; align-items: baseline; }
+.status.stopped::before { animation: none; background: var(--warn); flex: none; translate: 0 -.0625rem; }
+.key { justify-self: start; height: 3rem; padding: 0 1.25rem; border: 1px solid var(--soft); border-radius: .625rem; color: var(--text); font: 700 .875rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; transition: background-color .16s var(--out), transform .16s var(--out); }
+.key:active { background: var(--surface-2); transform: scale(.97); }
+.key.warn { border-color: var(--warn); color: var(--warn); }
+.key.warn:active { background: rgb(255 179 92 / .14); }
+/* what she says aloud stands on her display's grid */
+.spoken { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: start; padding: .875rem .625rem .9375rem 1rem; font-size: 1.125rem; line-height: 1.5; background: radial-gradient(circle, rgb(255 255 255 / .1) .75px, transparent 1.1px) -1px -1px / var(--grid) var(--grid), var(--window); border: 1px solid var(--line); border-radius: .625rem; }
+.spoken p { margin: 0; overflow-wrap: anywhere; }
+.spoken .say { color: var(--text); width: 2.5rem; height: 2.5rem; margin: -.25rem 0 0; border-radius: .5rem; }
+.spoken .say.playing { animation: pulse 1s ease-in-out infinite; }
+.details { overflow-wrap: anywhere; color: var(--soft); }
+.prose p { margin: 0 0 .75rem; }
+.prose ol, .prose ul { margin: 0 0 .75rem; padding-left: 1.5rem; display: grid; gap: .4375rem; }
+.prose ol { padding-left: 2rem; }
+.prose ol li::marker { content: counter(list-item) "\2002"; color: var(--text); font: 700 1rem var(--dots); }
+.prose ul li::marker { color: var(--muted); }
+.prose h3 { font: 900 1rem/1.3 var(--dots); letter-spacing: .08em; text-transform: uppercase; margin: 1.375rem 0 .5rem; color: var(--text); }
+.prose h3:first-child { margin-top: 0; }
+.prose strong { font-weight: 650; color: var(--text); }
+.prose > :last-child { margin-bottom: 0; }
+.cite { font: 700 .75rem/1 var(--sans); color: var(--her); border: 1px solid currentColor; border-radius: .1875rem; padding: .0625rem .3125rem; margin: 0 .125rem; vertical-align: .125em; }
+/* the passages she read: rows on hairlines, numbered in dot-matrix */
+.sources { display: grid; border-top: 1px solid var(--line); }
+.source { display: grid; grid-template-columns: 1.5rem 1fr; gap: 0 .625rem; text-align: left; min-height: 3.375rem; align-content: center; padding: .5rem .125rem; border-bottom: 1px solid var(--line); font-size: .9375rem; line-height: 1.35; transition: border-color .16s var(--out), background-color .16s var(--out); }
+.source:active { border-color: var(--her-line); background: var(--surface); }
+.source .n { grid-row: span 2; align-self: center; font: 900 1.25rem/1 var(--dots); color: var(--text); text-align: center; }
+.source .t, .source .s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source .s { color: var(--muted); font-size: .8125rem; }
+.source .s b { color: var(--text); font-weight: 600; }
+.source.unused { opacity: .55; }
+.sources-note { color: var(--muted); font-size: .8125rem; margin: 0; }
+.meta { margin: 0; color: var(--muted); font: 500 .8125rem/1.3 var(--sans); letter-spacing: .02em; }
+/* In a chat she stands at the right of the conversation's end: what closes the last answer (the passages she read,
+   the line under them) stands beside her, in the room to her left, a title on up to two lines there. Not where she is
+   not drawn: over an answer of which nothing may be hidden, with her visual switched off, on a short screen. */
+@media (min-height: 43.0625rem) {
+  body[data-view="chat"]:not([data-clear="on"]):not([data-body="off"]):not([data-body="screen"]) #chat > .answer:last-child > :is(.sources, .sources-note, .meta) { margin-right: var(--her-wide); }
+  body[data-view="chat"]:not([data-clear="on"]):not([data-body="off"]):not([data-body="screen"]) #chat > .answer:last-child > .sources .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+/* the numbers check under an answer: a quiet line when every amount was found, a box when some were not */
+.check { display: grid; gap: .375rem; font-size: .8125rem; line-height: 1.4; }
+.check p { margin: 0; overflow-wrap: anywhere; }
+.check .head { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: start; }
+.check svg { width: 1.125rem; height: 1.125rem; }
+.check.ok { color: var(--muted); }
+.check.ok svg { color: var(--text); }
+.check.warn { color: var(--text); font-size: .875rem; border: 1px solid var(--warn); border-radius: .625rem; padding: .75rem 1rem; }
+.check.warn .head { color: var(--warn); font-weight: 600; }
+.unsure { display: inline-flex; color: var(--warn); margin-left: .2em; vertical-align: -.18em; }
+.unsure svg { width: 1.05em; height: 1.05em; }
+.error { color: var(--warn); border: 1px solid var(--warn); border-radius: .625rem; padding: .75rem 1rem; display: grid; gap: .75rem; }
+/* (what stands under the error in its box, the help line, is for reading: full ink, its numbers to tap) */
+.error span { overflow-wrap: anywhere; }
+.error span + span { color: var(--text); }
+
+/* leaflet mode (her server's leaflet.py): her fixed sentences in a box, then her library's pages word for word, one
+   block each. Restyled only: nothing is reordered, shortened or hidden. */
+.leaflet { display: grid; gap: .75rem; }
+.leaflet-notes { display: grid; gap: .5rem; border: 1px solid var(--line); border-radius: .625rem; padding: .75rem 1rem; background: var(--surface); color: var(--text); font-size: 1rem; line-height: 1.5; }
+.leaflet-notes p { margin: 0; overflow-wrap: anywhere; }
+.leaflet-notes.urgent { border-color: var(--warn); }
+.leaflet-notes.urgent strong { color: var(--warn); }
+/* (a number to tap: 44px high whatever line it stands in, and 8px clear of a number on the next line) */
+.leaflet-notes .tel, .error .tel { display: inline-block; margin: .25rem 0; padding: .625rem .125rem; line-height: 1.5rem; color: var(--her-bright); font-weight: 650; font-size: 1.0625rem; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.leaflet-page { border: 1px solid var(--line); border-radius: .625rem; background: var(--bg); overflow: hidden; }
+.leaflet-page > summary { list-style: none; cursor: pointer; display: grid; gap: .125rem; padding: .75rem 2.25rem .75rem 1rem; background: var(--surface); position: relative; }
+.leaflet-page > summary::-webkit-details-marker { display: none; }
+.leaflet-page > summary::after { content: "+"; position: absolute; right: 1rem; top: .65rem; font: 700 1.125rem/1 var(--sans); color: var(--text); }
+.leaflet-page[open] > summary::after { content: "−"; }
+.leaflet-page > summary .t { font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.leaflet-page > summary .s { color: var(--muted); font-size: .8125rem; }
+.leaflet-section { padding: .75rem 1rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; font-size: .9375rem; }
+.leaflet-section .heads { margin: 0 0 .5rem; color: var(--muted); font: 600 .75rem/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.leaflet-section .prose h3 { font-size: .9375rem; text-transform: none; letter-spacing: 0; margin: .75rem 0 .375rem; }
+.leaflet-section .more { margin: .5rem 0 0; color: var(--muted); font-size: .8125rem; }
+.leaflet-page .open-page { margin: 0 1rem .875rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .625rem; color: var(--text); font-size: .875rem; }
+.leaflet-page .open-page:active { border-color: var(--text); }
+
+/* ---------- the message strip: flat; white is selected; the round red key listens ---------- */
+.composer { position: relative; z-index: 6; padding: .625rem .75rem calc(.75rem + env(safe-area-inset-bottom)); display: grid; gap: .625rem; background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -1.25rem 1.5rem .25rem var(--bg); }
+.composer-top { display: flex; align-items: center; justify-content: space-between; padding: 0 .125rem; }
+.modes { display: inline-grid; grid-auto-flow: column; background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; padding: .125rem; }
+.modes button { position: relative; min-width: 4.25rem; padding: .4375rem .875rem; border-radius: .375rem; font: 700 .75rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); transition: background-color .2s var(--out), color .2s var(--out); }
+.modes button[aria-checked="true"] { background: var(--text); color: var(--bg); }
+.modes button::after { content: ""; position: absolute; inset: -.5rem 0; }      /* (a low key in its well: 2.75rem high to press) */
+#voice-btn[aria-pressed="true"] { color: var(--text); }
+.input-row { display: grid; grid-template-columns: auto 1fr auto; gap: .625rem; align-items: center; }
+#input, .sheet textarea { width: 100%; resize: none; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem; padding: .6875rem 1rem; line-height: 1.4; max-height: 9rem; caret-color: var(--text); outline: none; transition: border-color .16s var(--out); }
+#input:focus, .sheet textarea:focus { border-color: var(--text); }
+#input::placeholder, .sheet textarea::placeholder { color: var(--muted); }
+.sheet textarea { font-size: 1.0625rem; padding: .875rem 1rem; caret-color: var(--accent); }
+/* the red key: the only red thing he presses. Pressed in, its ring is red too; while it records it shows a square. */
+.mic { width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--signal); color: var(--accent-ink); box-shadow: 0 0 0 .1875rem var(--bg), 0 0 0 .25rem var(--line); transition: transform .1s var(--out), box-shadow .1s var(--out); }
+.mic:active, .mic.recording { background: var(--signal); color: var(--accent-ink); transform: translateY(1px); box-shadow: 0 0 0 .1875rem var(--bg), 0 0 0 .25rem var(--signal); }
+.mic.recording svg { display: none; }
+.mic.recording::after { content: ""; width: .875rem; height: .875rem; border-radius: .1875rem; background: currentColor; }
+.mic.busy { animation: pulse .8s ease-in-out infinite; }
+.mic[disabled] { opacity: .4; }
+#plan-mic { width: 3rem; height: 3rem; }
+/* send lights up white only when there is something to send; while she works it is Stop */
+.send { width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: .625rem; background: var(--text); color: var(--bg); transition: transform .16s var(--out), background-color .16s var(--out); }
+.send:active { transform: scale(.94); }
+.send[disabled], #input:placeholder-shown ~ .send[aria-label="Send"] { background: var(--surface-2); color: var(--muted); }
+/* the voice moment: the field gives way to one line that says she is listening */
+body[data-voice="on"] #input, body[data-voice="on"] .send { display: none; }
+.listening { grid-column: 2 / 4; min-height: 3rem; margin: 0; display: flex; align-items: center; gap: .625rem; padding: 0 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem; }
+.listening .lamp { width: .5rem; height: .5rem; border-radius: 1px; background: var(--accent); animation: pulse 1s steps(2, end) infinite; }
+.listening .word { font: 900 1.125rem/1 var(--dots); letter-spacing: .08em; text-transform: uppercase; }
+.listening .hint { margin-left: auto; color: var(--muted); font-size: .875rem; }
+
+/* ---------- the menu ---------- */
+#scrim { position: fixed; inset: 0; background: rgb(5 4 8 / .7); z-index: 10; animation: fade .25s var(--out); }
+#drawer { position: fixed; inset: 0 auto 0 0; width: min(20.5rem, 86vw); background: var(--surface); border-right: 1px solid var(--line); z-index: 11; padding: calc(.5rem + env(safe-area-inset-top)) .75rem 1rem; display: flex; flex-direction: column; gap: .5rem; animation: drawer-in .32s var(--sheet); }
+@keyframes drawer-in { from { transform: translateX(-100%); } }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding-left: .625rem; min-height: 2.75rem; }
+.drawer-actions { display: grid; gap: .125rem; }
+.drawer-actions button, .chat-list button.open { display: flex; align-items: center; gap: .875rem; width: 100%; min-height: 3rem; text-align: left; padding: .625rem; border-radius: .5rem; }
+.drawer-actions button:active, .chat-list li:active { background: var(--surface-2); }
+.drawer-actions svg { color: var(--text); }
+.drawer-title { font: 900 .875rem/1 var(--dots); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1.25rem .625rem .25rem; }
+.chat-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: grid; align-content: start; gap: .125rem; }
+/* (kaze-app-10; on his phone turned sideways, 2 Dec 2026, the menu's actions took all its height and his chats had none)
+   A short screen: the whole menu scrolls, his chats under its actions at their own height. */
+@media (max-height: 34rem) { #drawer { overflow-y: auto; } #drawer .chat-list { flex: none; overflow: visible; } }
+.chat-list li { display: grid; grid-template-columns: 1fr auto; align-items: center; border-radius: .5rem; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.chat-list button.open { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
+.chat-list .kind { color: var(--soft); font: 900 .8125rem var(--dots); letter-spacing: .08em; text-transform: uppercase; margin-right: .5rem; }
+.chat-list .icon-btn { color: var(--muted); }
+.chat-list .empty-list { color: var(--muted); padding: .5rem .625rem; font-size: .9375rem; }
+.library-line { color: var(--muted); font-size: .8125rem; margin: 0; padding: .75rem .625rem 0; border-top: 1px solid var(--line-soft); }
+
+/* deleting chats: "Select" beside the heading; while selecting, a box before each chat (white when ticked: white is
+   what is selected) and the delete key under them. A key that deletes is amber, the colour of a caution: red stays
+   the key that listens. */
+.chats-head { display: flex; align-items: center; gap: .25rem; min-height: 2.75rem; margin-top: .75rem; }
+.chats-head .drawer-title { margin: 0 auto 0 .625rem; }
+.chats-pick, .chats-all, .chats-cancel { height: 2.75rem; padding: 0 .625rem; border-radius: .5rem; color: var(--text); font: 700 .75rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.chats-pick { margin-left: auto; }
+.chats-pick:active, .chats-all:active, .chats-cancel:active { background: var(--surface-2); }
+.chats-count { margin: 0 auto 0 .25rem; font: 600 .8125rem/1.2 var(--sans); letter-spacing: .02em; color: var(--text); }
+#drawer.selecting .drawer-actions { display: none; }
+.chat-list li.picked { background: var(--surface-2); }
+.chat-list .tick { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-right: .75rem; vertical-align: -.25rem; border: 1.5px solid var(--muted); border-radius: .1875rem; }
+.chat-list .tick svg { width: .875rem; height: .875rem; stroke-width: 2.5; opacity: 0; }
+.chat-list li.picked .tick { background: var(--text); border-color: var(--text); color: var(--bg); }
+.chat-list li.picked .tick svg { opacity: 1; }
+.chat-list li.picked button.open { color: var(--text); }
+.chats-bar { padding: .5rem 0 .25rem; }
+.chats-bar .danger { width: 100%; }
+.danger { height: 3rem; padding: 0 1.25rem; border: 1px solid var(--warn); border-radius: .625rem; background: none; color: var(--warn); font: 700 .875rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; transition: background-color .16s var(--out), transform .16s var(--out); }
+.danger:active { background: rgb(255 179 92 / .14); transform: scale(.97); }
+.danger[disabled] { border-color: var(--line); color: var(--muted); }
+
+/* the question before a delete */
+.confirm { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 1.25rem; background: rgb(5 4 8 / .78); animation: fade .2s var(--out); }
+.confirm-box { width: min(21rem, 100%); display: grid; gap: .5rem; padding: 1.25rem 1.25rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .625rem; box-shadow: 0 1rem 2.5rem rgb(0 0 0 / .55); }
+.confirm-box h2 { font: 650 1.3125rem/1.25 var(--sans); margin: 0; text-wrap: balance; }
+.confirm-box p { margin: 0; color: var(--muted); }
+.confirm-box .confirm-what { color: var(--text); font-size: .9375rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.confirm-buttons { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .75rem; }
+.confirm-buttons .ghost { color: var(--text); padding: 0 1rem; }
+
+/* ---------- sheets: the reader, the plan, the notes, the dock, settings ---------- */
+.sheet { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: grid; grid-template-rows: auto 1fr; max-width: 46rem; margin: 0 auto; animation: sheet-in .36s var(--sheet); }
+@keyframes sheet-in { from { transform: translateY(6%); opacity: 0; } }
+.sheet-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; padding: calc(.75rem + env(safe-area-inset-top)) .5rem .75rem 1.125rem; border-bottom: 1px solid var(--line-soft); }
+.sheet-head h2 { font: 650 1.3125rem/1.25 var(--sans); margin: .5rem 0 0; text-wrap: balance; }
+.sheet-sub { margin: .25rem 0 0; color: var(--muted); font-size: .875rem; }
+.sheet-body { overflow-y: auto; padding: 1.25rem 1.125rem calc(2rem + env(safe-area-inset-bottom)); }
+.primary { background: var(--text); color: var(--bg); font: 700 .875rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 0 1.5rem; height: 3rem; border-radius: .625rem; transition: transform .16s var(--out); }
+.primary:active { transform: scale(.97); }
+.ghost { justify-self: start; color: var(--muted); height: 3rem; padding: 0 .625rem; border-radius: .5rem; }
+.ghost[disabled] { opacity: .35; }
+
+/* the reader: a library page, the passage she read marked */
+#reader-body { max-width: 68ch; }
+#reader-body .part { margin: 0 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--soft); }
+#reader-body .part.focus { background: var(--her-wash); box-shadow: 0 0 0 .5rem var(--her-wash); border-radius: .25rem; color: var(--text); }
+#reader-body .license { color: var(--muted); font-size: .8125rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+
+/* the plan: one segment a question (white: answered; red: the one she is asking) */
+#plan .sheet-sub { font: 900 .9375rem/1.2 var(--dots); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin-top: .375rem; }
+.plan-meter { display: flex; gap: .25rem; margin: 0 0 1.75rem; }
+.plan-meter i { flex: 1; height: .5rem; border-radius: 1px; background: var(--line); }
+.plan-meter i.done { background: var(--text); }
+.plan-meter i.now { background: var(--signal); }
+.plan-question { font: 650 1.4375rem/1.3 var(--sans); letter-spacing: -.01em; margin: 0 0 1.25rem; text-wrap: balance; }
+.plan-buttons { display: grid; grid-template-columns: 1fr auto auto; gap: .625rem; align-items: center; margin-top: .875rem; }
+
+/* settings: rows on hairlines; a slide switch (white when on, its knob red) */
+.set-group { border-top: 1px solid var(--line); overflow: hidden; }
+.set-group:first-child { border-top: 0; }
+.set-row { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; width: 100%; text-align: left; padding: 1rem .125rem; }
+.set-row + .set-row { border-top: 1px solid var(--line); }
+.set-text h3 { margin: 0; font: 600 1.0625rem/1.3 var(--sans); }
+.set-text p { margin: .1875rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.set-link svg { color: var(--muted); width: 1.25rem; height: 1.25rem; }
+.set-link:active { background: var(--surface-2); }
+/* (what the switch above needs, said inside its own row: full ink when he has something to do, quiet when it is
+   only information; amber is kept for errors, unchecked answers and delete) */
+.set-text .set-note { margin: .5rem 0 0; color: var(--text); font-size: .875rem; line-height: 1.4; }
+.set-text .set-note.quiet { color: var(--muted); }
+/* (kaze-app-8) a key under a row's words that opens Android's own screen for it (React to websites: Accessibility settings) */
+.set-text .set-open { margin: .625rem 0 0; padding: .5625rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface);
+  color: var(--text); font: 700 .75rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.set-text .set-open:active { background: var(--surface-2); }
+/* a row whose choice is a row of keys under its words (Her sounds, Her gravity: three ways each) */
+.set-row.stack { grid-template-columns: 1fr; gap: .75rem; }
+.choice { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; padding: .125rem; }
+.choice button { position: relative; min-width: 0; padding: .5625rem .25rem; border-radius: .375rem; font: 700 .75rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; transition: background-color .2s var(--out), color .2s var(--out); }
+.choice button[aria-checked="true"] { background: var(--text); color: var(--bg); }
+.set-about { margin: 1.25rem .25rem 0 .125rem; color: var(--muted); font-size: .8125rem; }
+.switch { width: 3.25rem; height: 2rem; border-radius: .4375rem; background: var(--surface); border: 1px solid var(--line); position: relative; transition: background-color .2s var(--out), border-color .2s var(--out); }
+.switch::after { content: ""; position: absolute; inset: -.5rem; }
+.switch span { position: absolute; left: .1875rem; top: .1875rem; width: 1.5rem; height: 1.5rem; border-radius: .25rem; background: var(--muted); transition: transform .22s var(--sheet), background-color .2s var(--out); }
+.switch[aria-checked="true"] { background: var(--text); border-color: var(--text); }
+.switch[aria-checked="true"] span { transform: translateX(1.25rem); background: var(--signal); }
+.switch[disabled] { opacity: .4; }
+
+/* her projection dock: under her display, a row for each place on her (its name in dot-matrix), then its keys: a
+   nine-by-nine dot pictogram and a word; white is a thing she has ON; a row with more keys than fit is swiped */
+#dock { grid-template-rows: var(--dock-head) calc(var(--dock-deck) - .25rem) 1fr; }
+#dock > [aria-hidden="true"] { touch-action: none; }      /* (her display shows through this row: a swipe there turns her, dock.js; nothing of it is the browser's) */
+#dock .sheet-head { height: var(--dock-head); }
+#dock .sheet-sub { font: 700 .9375rem/1.2 var(--dots); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin-top: .375rem; }
+#dock .sheet-sub b { font: 700 .875rem/1 var(--sans); letter-spacing: .02em; color: var(--text); }      /* (the dot-matrix zero is a lozenge: numbers in the reading face, as the seconds are) */
+#dock-body { overflow-y: auto; padding: 0 0 calc(.75rem + env(safe-area-inset-bottom)) 1.125rem; display: grid; align-content: start; }
+.slot { display: grid; grid-template-columns: 3.25rem 1fr; align-items: center; min-height: 4.25rem; border-bottom: 1px solid var(--line); }
+.slot:first-child, .dock-note + .slot { border-top: 1px solid var(--line); }
+.slot-name { font: 700 .875rem/1 var(--dots); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.opts { display: flex; gap: .375rem; overflow-x: auto; scrollbar-width: none; padding: .375rem 1.125rem .375rem 0; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.opts::-webkit-scrollbar { display: none; }
+.opt { flex: 0 0 auto; min-width: 3.75rem; height: 3.5rem; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; gap: .1875rem; padding: .375rem .375rem .3125rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); color: var(--soft); scroll-snap-align: start; transition: transform .12s var(--out), background-color .16s var(--out), color .16s var(--out), border-color .16s var(--out); }
+.opt svg { width: 1.6875rem; height: 1.6875rem; fill: currentColor; stroke: none; }
+.opt span { font: 600 .6875rem/1 var(--sans); font-stretch: 80%; letter-spacing: .01em; color: var(--muted); white-space: nowrap; transition: color .16s var(--out); }
+.opt:active { transform: scale(.96); }
+.opt[aria-checked="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.opt[aria-checked="true"] span { color: var(--bg); }
+/* (a chosen "None" is the dark key with a pale edge, or an empty dock would be the brightest thing on screen) */
+.opt[data-value=""][aria-checked="true"] { background: var(--surface); border-color: var(--soft); color: var(--text); }
+.opt[data-value=""][aria-checked="true"] span { color: var(--text); }
+.opt[disabled] { opacity: .34; }
+.opt:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.dock-own { padding: .875rem 1.125rem .875rem 0; border-bottom: 1px solid var(--line); }
+.dock-own .set-text h3 { font-size: 1rem; }
+.dock-note { margin: .125rem 1.125rem .625rem 0; color: var(--soft); font-size: .875rem; line-height: 1.4; }
+
+/* her bite's mark where she bit his finger (hands.js), as on her floating page: her little bite lines, white (30 Nov 2026,
+   night; float.html says why), a line 2.2 of its 34 wide with round ends. 1 Dec: 0.8 as large, 27.2 CSS pixels square (34
+   before), their middle on her mouth and turned as her head is as her teeth leave his finger (hands.js biteAt) */
+#bite { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 22; pointer-events: none; opacity: 0; }
+#bite svg { position: absolute; left: -13.6px; top: -13.6px; width: 27.2px; height: 27.2px; overflow: visible; }
+#bite path { fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.toast { position: fixed; left: 50%; bottom: calc(8.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: var(--surface-2); border: 1px solid var(--line); border-radius: .625rem; padding: .625rem .875rem; font-size: .9375rem; max-width: min(90vw, 28rem); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .5); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  #deck { transition: none; }
+}

@@ -1,0 +1,179 @@
+{
+ "version": 1,
+ "fps": 12,
+ "bones": [
+  "mixamorig:Hips",
+  "mixamorig:LeftUpLeg",
+  "mixamorig:LeftLeg",
+  "mixamorig:LeftFoot",
+  "mixamorig:LeftToeBase",
+  "mixamorig:LeftToe_End",
+  "mixamorig:RightUpLeg",
+  "mixamorig:RightLeg",
+  "mixamorig:RightFoot",
+  "mixamorig:RightToeBase",
+  "mixamorig:RightToe_End",
+  "mixamorig:Spine",
+  "mixamorig:Spine1",
+  "mixamorig:Spine2",
+  "mixamorig:LeftShoulder",
+  "mixamorig:LeftArm",
+  "mixamorig:LeftForeArm",
+  "mixamorig:LeftHand",
+  "mixamorig:LeftHandIndex1",
+  "mixamorig:LeftHandIndex2",
+  "mixamorig:LeftHandIndex3",
+  "mixamorig:LeftHandIndex4",
+  "mixamorig:LeftHandMiddle1",
+  "mixamorig:LeftHandMiddle2",
+  "mixamorig:LeftHandMiddle3",
+  "mixamorig:LeftHandMiddle4",
+  "mixamorig:LeftHandPinky1",
+  "mixamorig:LeftHandPinky2",
+  "mixamorig:LeftHandPinky3",
+  "mixamorig:LeftHandPinky4",
+  "mixamorig:LeftHandRing1",
+  "mixamorig:LeftHandRing2",
+  "mixamorig:LeftHandRing3",
+  "mixamorig:LeftHandRing4",
+  "mixamorig:LeftHandThumb1",
+  "mixamorig:LeftHandThumb2",
+  "mixamorig:LeftHandThumb3",
+  "mixamorig:LeftHandThumb4",
+  "mixamorig:Neck",
+  "mixamorig:Head",
+  "mixamorig:HeadTop_End",
+  "mixamorig:RightShoulder",
+  "mixamorig:RightArm",
+  "mixamorig:RightForeArm",
+  "mixamorig:RightHand",
+  "mixamorig:RightHandIndex1",
+  "mixamorig:RightHandIndex2",
+  "mixamorig:RightHandIndex3",
+  "mixamorig:RightHandIndex4",
+  "mixamorig:RightHandMiddle1",
+  "mixamorig:RightHandMiddle2",
+  "mixamorig:RightHandMiddle3",
+  "mixamorig:RightHandMiddle4",
+  "mixamorig:RightHandPinky1",
+  "mixamorig:RightHandPinky2",
+  "mixamorig:RightHandPinky3",
+  "mixamorig:RightHandPinky4",
+  "mixamorig:RightHandRing1",
+  "mixamorig:RightHandRing2",
+  "mixamorig:RightHandRing3",
+  "mixamorig:RightHandRing4",
+  "mixamorig:RightHandThumb1",
+  "mixamorig:RightHandThumb2",
+  "mixamorig:RightHandThumb3",
+  "mixamorig:RightHandThumb4"
+ ],
+ "clips": {
+  "agree": {
+   "frames": 49,
+   "loop": false,
+   "root": 0,
+   "rotation": 0,
+   "place": 50960
+  },
+  "complain_01": {
+   "frames": 77,
+   "loop": false,
+   "root": 0,
+   "rotation": 51548,
+   "place": 131628
+  },
+  "dance_01": {
+   "frames": 278,
+   "loop": true,
+   "root": 0,
+   "rotation": 132552,
+   "place": 421672
+  },
+  "fold_arms": {
+   "frames": 205,
+   "loop": true,
+   "root": 0,
+   "rotation": 425008,
+   "place": 638208
+  },
+  "greet_01": {
+   "frames": 43,
+   "loop": false,
+   "root": 0,
+   "rotation": 640668,
+   "place": 685388
+  },
+  "idle": {
+   "frames": 184,
+   "loop": true,
+   "root": 0,
+   "rotation": 685904,
+   "place": 877264
+  },
+  "laugh_01": {
+   "frames": 68,
+   "loop": false,
+   "root": 0,
+   "rotation": 879472,
+   "place": 950192
+  },
+  "look_around": {
+   "frames": 187,
+   "loop": true,
+   "root": 0,
+   "rotation": 951008,
+   "place": 1145488
+  },
+  "standing_relax": {
+   "frames": 211,
+   "loop": true,
+   "root": 0,
+   "rotation": 1147732,
+   "place": 1367172
+  },
+  "swagger": {
+   "frames": 45,
+   "loop": false,
+   "root": 0,
+   "rotation": 1369704,
+   "place": 1416504
+  },
+  "wait": {
+   "frames": 72,
+   "loop": true,
+   "root": 0,
+   "rotation": 1417044,
+   "place": 1491924
+  },
+  "walk": {
+   "frames": 28,
+   "loop": true,
+   "root": 0,
+   "rotation": 1492788,
+   "place": 1521908
+  },
+  "wave_goodbye_01": {
+   "frames": 80,
+   "loop": false,
+   "root": 0,
+   "rotation": 1522244,
+   "place": 1605444
+  }
+ },
+ "arms": {
+  "default": 0.4,
+  "fold_arms": 0.12,
+  "wait": 0.15,
+  "walk": 0.314,
+  "swagger": 0.314,
+  "standing_relax": 0.36,
+  "look_around": 0.36
+ },
+ "legs": {
+  "default": 0.12,
+  "walk": 0,
+  "swagger": 0,
+  "dance_01": 0
+ }
+}

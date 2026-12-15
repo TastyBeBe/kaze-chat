@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
+  <!-- Meet Kaze app icon, option 4 "The horned eye, in the app's colours": what the launcher shows (the middle 72 of
+       the 108-unit layers), here in a 512 square with rounded corners. -->
+  <path fill="#0a0a0b" d="M33.75 18h40.5A15.75 15.75 0 0 1 90 33.75v40.5A15.75 15.75 0 0 1 74.25 90h-40.5A15.75 15.75 0 0 1 18 74.25v-40.5A15.75 15.75 0 0 1 33.75 18z"/>
+  <!-- her two horns: each three arcs, standing a hair clear of the upper lid -->
+  <path fill="#ff3d6e" d="M31.58 52.65 A17.2 17.2 0 0 1 36.59 32.76 A19.77 19.77 0 0 0 44.27 46.44 A37.25 37.25 0 0 0 31.58 52.65 Z M76.42 52.65 A17.2 17.2 0 0 0 71.41 32.76 A19.77 19.77 0 0 1 63.73 46.44 A37.25 37.25 0 0 1 76.42 52.65 Z"/>
+  <!-- the almond and the ring -->
+  <path fill="#ff3d6e" d="M26.56 59.9 A35.48 35.48 0 0 1 81.44 59.9 A35.48 35.48 0 0 1 26.56 59.9 Z M32.59 59.9 A31.06 31.06 0 0 0 46.95 67.64 A10.47 10.47 0 0 1 46.95 52.16 A31.06 31.06 0 0 0 32.59 59.9 Z M75.41 59.9 A31.06 31.06 0 0 0 61.05 52.16 A10.47 10.47 0 0 1 61.05 67.64 A31.06 31.06 0 0 0 75.41 59.9 Z M46.77 59.9 A7.23 7.23 0 1 0 61.23 59.9 A7.23 7.23 0 1 0 46.77 59.9 Z"/>
+  <!-- the dot -->
+  <path fill="#ff3d6e" d="M49.13 59.9 A4.87 4.87 0 1 1 58.87 59.9 A4.87 4.87 0 1 1 49.13 59.9 Z"/>
+</svg>

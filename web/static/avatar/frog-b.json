@@ -1,0 +1,92 @@
+{
+ "version": 2,
+ "fps": 12,
+ "vertices": 6002,
+ "indices": 36000,
+ "layout": {
+  "position": 0,
+  "normal": 72024,
+  "joints": 144048,
+  "weights": 168056,
+  "part": 192064,
+  "skin": 198068,
+  "index": 204072
+ },
+ "parts": [
+  {
+   "name": "frog",
+   "bone": null,
+   "firstVertex": 0,
+   "vertices": 6002,
+   "firstIndex": 0,
+   "indices": 36000
+  }
+ ],
+ "bones": [],
+ "clips": {},
+ "min": [
+  -0.142,
+  0.0,
+  -0.1214
+ ],
+ "max": [
+  0.142,
+  0.3,
+  0.1214
+ ],
+ "measured": {},
+ "anchors": {
+  "eyes": {
+   "right": {
+    "centre": [
+     -0.0691,
+     0.2216
+    ],
+    "size": [
+     0.0852,
+     0.0852
+    ]
+   },
+   "left": {
+    "centre": [
+     0.0589,
+     0.2215
+    ],
+    "size": [
+     0.0844,
+     0.0844
+    ]
+   }
+  },
+  "mouth": {
+   "centre": [
+    -0.004,
+    0.184
+   ],
+   "size": [
+    0.14,
+    0.04
+   ]
+  },
+  "faceZ": 0.0412,
+  "headFrom": [
+   0.14,
+   -0.075
+  ],
+  "symbol": {
+   "centre": [
+    -0.003,
+    0.094
+   ],
+   "size": [
+    0.048,
+    0.025
+   ],
+   "depth": 0.0817,
+   "axis": [
+    -0.003,
+    0.0537
+   ]
+  }
+ }
+}

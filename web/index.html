@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kaze">
+<title>Kaze</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/chat.css">
+</head>
+<!-- Kaze chat: a plain Claude chatbot with Kaze from the phone app (her body, her place, her closet and her moves).
+     Answers come from Claude through the owner's own API key, kept on this device only (Settings). No sounds: her body
+     is never given any, and nothing here speaks. The one use of sound is dictation, which writes into the message box. -->
+<body data-view="home" data-sheet="">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-dock" viewBox="0 0 24 24"><ellipse cx="12" cy="18" rx="7" ry="2.75"/><path d="M9.5 14L5.5 4M14.5 14l4-10"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-moves" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.75"/><path d="M12 7.5v6M12 9.5l-4.5 2.5M12 9.5l4.5-2M12 13.5l-3 6.5M12 13.5l3.5 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  </defs>
+</svg>
+<div id="app">
+  <header class="bar">
+    <button class="icon-btn" id="menu-btn" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
+    <h1 class="wordmark" id="wordmark" aria-label="Kaze"><span class="name">Kaze</span></h1>
+    <button class="icon-btn" id="bar-dock" hidden aria-label="Open her projection dock"><svg><use href="#i-dock"/></svg></button>
+    <button class="state" id="state" aria-label="Status"><span class="dot"></span><span id="state-model"></span><span id="state-text">ready</span></button>
+  </header>
+  <main id="chat" aria-live="polite"></main>
+  <!-- Her place, as in the phone app: large in her display on the home screen, at the right of the message strip's
+       edge in a chat. #emitter is the lit dots under her feet (dock.js), #plate the line that says what is going on. -->
+  <div id="deck">
+    <canvas id="meter" aria-hidden="true"></canvas>
+    <canvas id="emitter" aria-hidden="true"></canvas>
+    <div class="her" aria-hidden="true"><div id="kaze-stage"></div></div>
+    <p id="plate" aria-hidden="true"></p>
+    <p id="clock" aria-hidden="true"></p>
+    <button id="dock-key" hidden aria-label="Open her projection dock"></button>
+    <button id="moves-key" aria-label="Her moves"><svg><use href="#i-moves"/></svg>Moves</button>
+  </div>
+  <footer class="composer">
+    <div class="composer-top">
+      <div class="modes" id="models" role="radiogroup" aria-label="Which Claude answers"></div>
+      <button class="icon-btn small" id="new-btn" aria-label="New chat"><svg><use href="#i-plus"/></svg></button>
+    </div>
+    <div class="input-row">
+      <button class="icon-btn mic" id="mic-btn" aria-label="Dictate"><svg><use href="#i-mic"/></svg></button>
+      <textarea id="input" rows="1" placeholder="Ask Claude anything" enterkeyhint="send" autocomplete="off"></textarea>
+      <button class="send" id="send-btn" aria-label="Send"><svg><use href="#i-send"/></svg></button>
+    </div>
+  </footer>
+</div>
+
+<!-- her bite's mark where she bit a finger (hands.js) -->
+<div id="bite" aria-hidden="true"><svg viewBox="-17 -17 34 34">
+  <path id="bite-lines" d="M-11 -6 q3.500 6 7 0 q3.500 6 7 0 q3.500 6 7 0 M-9 7 q3 -6 6 0 q3 -6 6 0 q3 -6 6 0"/>
+</svg></div>
+
+<div id="scrim" hidden></div>
+<aside id="drawer" hidden aria-label="Menu">
+  <div class="drawer-head">
+    <span class="wordmark small"><span class="name">Kaze</span></span>
+    <button class="icon-btn" data-close aria-label="Close menu"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <nav class="drawer-actions">
+    <button id="new-chat"><svg><use href="#i-plus"/></svg>New chat</button>
+    <button id="open-dock" hidden><svg><use href="#i-dock"/></svg>Projection dock</button>
+    <button id="open-moves" hidden><svg><use href="#i-moves"/></svg>Her moves</button>
+    <button id="open-settings"><svg><use href="#i-sliders"/></svg>Settings</button>
+  </nav>
+  <h2 class="drawer-title">Earlier chats</h2>
+  <ul id="chat-list" class="chat-list"></ul>
+</aside>
+
+<!-- Her projection dock (her closet): her display is drawn above this sheet's keys by #deck (the empty row keeps its
+     place); the rows of keys are made by dock.js. -->
+<section id="dock" class="sheet" hidden aria-label="Projection dock">
+  <header class="sheet-head">
+    <div><h2>Projection dock</h2><p class="sheet-sub" id="dock-sub"></p></div>
+    <button class="icon-btn" data-close aria-label="Close the dock"><svg><use href="#i-close"/></svg></button>
+  </header>
+  <div aria-hidden="true"></div>
+  <div id="dock-body"></div>
+</section>
+
+<section id="settings" class="sheet" hidden aria-label="Settings">
+  <header class="sheet-head">
+    <div><h2>Settings</h2></div>
+    <button class="icon-btn" data-close aria-label="Close settings"><svg><use href="#i-close"/></svg></button>
+  </header>
+  <div class="sheet-body">
+    <div class="set-group">
+      <div class="set-row stack">
+        <div class="set-text"><h3>Claude API key</h3><p>From the Claude Console, starts with “sk-ant-”. It stays on this device and goes only to Anthropic.</p>
+          <p class="set-note" id="key-note" hidden></p></div>
+        <form class="key-row" id="key-form" autocomplete="off">
+          <input id="key-input" type="password" placeholder="Paste the key here" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Claude API key">
+          <button type="button" class="ghost" id="key-show">Show</button>
+          <button type="submit" class="primary" id="key-save">Save</button>
+        </form>
+        <button class="ghost" id="key-forget" hidden>Remove the key from this device</button>
+      </div>
+      <div class="set-row stack">
+        <div class="set-text"><h3>Thinking</h3><p>How hard Claude thinks before it answers. More thinking: slower, a little more expensive, better on hard questions.</p></div>
+        <div class="choice" id="set-effort" role="radiogroup" aria-label="Thinking">
+          <button role="radio" data-way="low" aria-checked="false">Quick</button>
+          <button role="radio" data-way="medium" aria-checked="true">Balanced</button>
+          <button role="radio" data-way="high" aria-checked="false">Deep</button>
+        </div>
+      </div>
+      <div class="set-row stack" id="set-lang-row">
+        <div class="set-text"><h3>Dictation language</h3><p>The language you speak when you tap the microphone. Auto: this device's language.</p></div>
+        <div class="choice" id="set-lang" role="radiogroup" aria-label="Dictation language">
+          <button role="radio" data-way="" aria-checked="true">Auto</button>
+          <button role="radio" data-way="en-US" aria-checked="false">English</button>
+          <button role="radio" data-way="cs-CZ" aria-checked="false">Čeština</button>
+        </div>
+      </div>
+    </div>
+    <div class="set-group">
+      <div class="set-row">
+        <div class="set-text"><h3>Kaze in the app</h3><p>She stands on the home screen, in a chat and in her dock. Off: only the words.</p></div>
+        <button class="switch" id="set-body" role="switch" aria-checked="true" aria-label="Kaze in the app"><span></span></button>
+      </div>
+    </div>
+    <p class="set-about">Answers come from Claude, through your own API key. Your chats and the key stay on this device.</p>
+  </div>
+</section>
+
+<script src="/static/not-yet.js"></script>
+<script src="/static/her-rest.js"></script>
+<script src="/static/life.js"></script>
+<script src="/static/faces.js"></script>
+<script src="/static/menu.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/dock.js"></script>
+<script src="/static/hands.js"></script>
+<script type="module">
+// Kaze herself, made as the phone app makes her (its index.html): her current body in its painted look, her bodies at
+// the hold level Calmest (grab her, carry her, throw her), her floor always down in the app's places. Never any sound:
+// her body starts with its sounds off and nothing here turns them on. The page works without her if this fails.
+// Her LSD trip (her moves' "LSD trip", frog-trip.js) is made with her, as on her floating page; without it her moves
+// simply have no LSD trip.
+const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--her-scale')) || 2;
+const ratio = Math.min((window.devicePixelRatio || 1) * Math.min(scale, 2), 4, 945 / 270);
+let wanted = false, making = null;
+const makeFrogTrip = await import('/static/frog-trip.js').then((m) => m.makeFrogTrip, () => null);
+async function make() {
+  let kaze = null;
+  try {
+    const { createKaze } = await import('/static/avatar/her.js');
+    kaze = await createKaze(document.getElementById('kaze-stage'),
+      { mode: 'app', model: 'her', scale, ratio, look: 'paint', headArt: 'same', cups: 1, centre: true, struggle: 2,
+        ragdoll: true, float: true, land: true, room: () => window.bodiesRoom(), onFloat: (e) => window.KazeHands && window.KazeHands.told(e),
+        gravity: 'off', frogTab: !!makeFrogTrip });
+    if (kaze.ragdoll && kaze.ragdoll.setStruggle) kaze.ragdoll.setStruggle(2);
+    if (typeof kaze.setSound === 'function') kaze.setSound(false);      // (no sounds in this app, ever)
+  } catch (error) {
+    console.warn('Kaze:', error);
+    kaze = null;
+  }
+  if (!wanted && kaze) { try { kaze.destroy(); } catch { /* gone already */ } kaze = null; }
+  if (kaze && makeFrogTrip) {
+    try {
+      // (her container is #kaze-stage, inside .her, which is drawn at her size; her magic's layers go into #deck,
+      // which is neither scaled nor turned, under and over .her)
+      const stage = document.getElementById('kaze-stage'), deck = document.getElementById('deck'), her = stage.parentNode;
+      window.KazeTrip = makeFrogTrip({ kaze, herEl: stage, host: deck, under: her, over: her, scale: () => kaze.setScale(), samples: 2,
+        free: () => window.kazeTripFree ? window.kazeTripFree() : true, room: () => [0, stage.clientWidth] });
+    } catch (error) { console.warn('her LSD trip:', error); window.KazeTrip = null; }
+  }
+  window.KazeAvatar = kaze;
+  window.dispatchEvent(new Event('kaze'));
+}
+window.KazeBody = {
+  on() { wanted = true; if (window.KazeAvatar || making) return making; making = make().finally(() => { making = null; }); return making; },
+  off() {
+    wanted = false;
+    const kaze = window.KazeAvatar;
+    if (!kaze) return;
+    try { if (window.KazeTrip) window.KazeTrip.end('off'); } catch { /* over already */ }
+    try { kaze.destroy(); } catch { /* gone already */ }
+    window.KazeAvatar = null;
+    window.KazeTrip = null;
+    window.dispatchEvent(new Event('kaze'));
+  },
+};
+if (document.body.dataset.body !== 'on') { window.KazeAvatar = null; window.dispatchEvent(new Event('kaze')); } else window.KazeBody.on();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "kaze-chat-sdk-bundle",
+  "private": true,
+  "description": "Builds web/static/vendor/anthropic.mjs: Anthropic's official TypeScript SDK as one browser module.",
+  "scripts": { "build": "esbuild entry.mjs --bundle --format=esm --platform=browser --minify --legal-comments=eof --outfile=../../web/static/vendor/anthropic.mjs" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.21.0" },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}
