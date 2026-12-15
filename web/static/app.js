@@ -1090,6 +1090,8 @@ function init() {
   paintModels();
   paintBody();
   refreshChats();
+  // (the address with #settings opens Settings at once: where the key is typed, never anywhere else)
+  if (location.hash === '#settings') { history.replaceState(null, '', location.pathname + location.search); openSettings(); setTimeout(() => $('#key-input').focus(), 400); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 init();

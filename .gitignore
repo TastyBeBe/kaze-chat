@@ -1,2 +1,7 @@
 node_modules/
 .DS_Store
+_site/
+# a key is never kept in this project: each person types their own into the app's Settings
+.env
+.env.*
+*.key

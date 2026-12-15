@@ -25,11 +25,13 @@ python3 -m http.server 8000 --directory web
 
 Then open http://localhost:8000. Dictation needs `localhost` or HTTPS.
 
-## Put it on the iPad
+## Online
 
-Host the `web` folder as a static site on any HTTPS host (Cloudflare Pages, Netlify, ...). The site holds no secret:
-each visitor's key stays on their own device. On the iPad, open the address in Safari, then use Share → Add to Home
-Screen, and it opens full screen like an app.
+The site is published at https://tastybebe.github.io/kaze-chat/ by `.github/workflows/pages.yml` on every push to
+`main`. `tools/build_site.py` gives the files the site's folder and stops the publish if anything that looks like a
+Claude API key is in them. **No key is ever in this repository or on the site:** each person types their own into the
+app's Settings, and it stays in that device's browser. On an iPad, open the address in Safari, then use Share → Add to
+Home Screen, and it opens full screen like an app.
 
 ## Files
 
