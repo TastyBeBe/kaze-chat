@@ -18,7 +18,8 @@ sounds.
 - **Kaze** roams free, only over empty space: at home over the open area above "Meet Kaze"; in a chat over the
   empty strip under the last answer. She steps out while the chat is scrolled up or the screen is short (the
   keyboard is up), so no answer and nothing typed is ever under her. Her moves and her closet (dock) are the two
-  icons in the top bar; four quick taps on her also open her moves.
+  icons in the top bar; four quick taps on her also open her moves. The menu's **Hide Kaze** takes her away
+  completely (no space, no work for the processor); **Show Kaze** brings her back. Settings has the same switch.
 
 ## Run it on this Mac
 
