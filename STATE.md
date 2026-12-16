@@ -17,7 +17,10 @@ each device pastes it into Settings (localStorage `kchat.key`); `tools/build_sit
 6. File uploads like normal Claude: DONE (pictures, PDFs, text files; paperclip, paste, drop). Anthropic's /v1/files
    refuses browser calls (preflight 400, no Allow-Origin), so files stay on the device (IndexedDB 'kaze-chat'/'files')
    and go inline as base64 / text blocks; pictures over 1568 px are redrawn as JPEG; deleting a chat deletes its files.
-7. iPad Air (UDID 00008112-00024951217BA01E): open the app there ONLY after ChatGPT says it has finished ALL its iPad
+7. iPad Air: DONE 16 Dec 01:06. ChatGPT's turn ended 00:02Z with "Everything is ready to use"; resuming its chat by CLI
+   failed ("thread already has an active writer": the ChatGPT app holds it), so nothing was sent to it. Safari opened
+   with the app (new tab; ChatGPT's Google tabs left alone). Albert still adds it to the Home Screen and pastes the key.
+   Old protocol: open the app there ONLY after ChatGPT says it has finished ALL its iPad
    work. ChatGPT chat "Check iPad access and control options" = ~/.codex/sessions/2026/12/15/rollout-2026-12-15T20-53-31-01a27b44-6a7c-7d60-92d9-8ded253880b0.jsonl.
    A watcher (scratchpad chatgpt/wait_for_chatgpt.py, background) exits when its turn ends + 3 quiet min. Then: send ONE
    message via `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex exec resume 01a27b44-6a7c-7d60-92d9-8ded253880b0 "<msg>"`
