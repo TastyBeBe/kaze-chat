@@ -733,11 +733,19 @@ function plateText() {
    The page says where it is (body data-view: home or chat; data-sheet: what is open over it) and the sheet of styles
    draws her place from that. She stands in the middle of her display at home and in the dock, and at the right of the
    message strip's edge in a chat, as large as at home. She goes there her own way: she glitches out and in. */
-function place() {
+// (17 Dec 2026, Albert: "she shouldn't always be returning to the center spot") place(true): where she stands stays hers (back on her
+// feet after a throw, her place resized): she is only brought inside it if she is off it, or onto her floor; only the closet's middle
+// and a change of view (home, a chat) still take her to her spot
+function place(stay) {
   const canvas = stageEl.firstElementChild, kaze = window.KazeAvatar;
   if (!canvas || !kaze || !kaze.teleport) return;
   if (kaze.ragdoll && kaze.ragdoll.busy) return;
   const span = Math.max(0, stageEl.clientWidth - canvas.offsetWidth);
+  if (stay === true && bodyEl.dataset.sheet !== 'dock') {
+    const at = kaze.at ? kaze.at() : null, floor = !kaze.surface || kaze.surface() === 'floor';
+    if (at && floor && at[0] >= -1 && at[0] <= span + 1) return;
+    if (at && Number.isFinite(at[0])) { const x = Math.min(span, Math.max(0, at[0])); if (kaze.surface) kaze.surface('floor', { along: x }); else kaze.teleport(x); return; }
+  }
   const wide = bodyEl.dataset.view === 'home' || bodyEl.dataset.sheet === 'dock';
   const narrow = Math.max(0, (HER.scale * 270 - canvas.offsetWidth) / 2);
   const x = wide ? span / 2 : span - 22 - narrow;      // (in a chat her tail's tip stays inside the screen)
@@ -793,30 +801,48 @@ function overHer(x, y) {
     return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   });
 }
-let zoomKeep = 0;
-function zoomBy(factor) {
+/* (17 Dec 2026, Albert: "it should be zooming at your pointer, but currently just zooms out to the side") her stage grows from its
+   lower left corner (style.css #deck .her), so alone she would shrink off to the left: the point of her under the pointer (two
+   fingers: their middle) stays under it, in every view; in the closet she stays in its middle, on her dots. Never while she is in
+   the air or off her floor. */
+function zoomTo(want, px) {
   const k = window.KazeAvatar, canvas = stageEl.firstElementChild;
-  const want = Math.round(Math.min(ZOOM.most, zoomRoom(), Math.max(ZOOM.least, Zoom.here * factor)) * 1000) / 1000;
-  if (!k || want === Zoom.here) return;
-  const was = canvas ? canvas.getBoundingClientRect() : null;      // (where she stands stays where it is)
+  if (!k || (want === Zoom.want && want === Zoom.here)) return false;
+  const was = canvas ? canvas.getBoundingClientRect() : null;
+  // (her stage's size change would glide for half a second (style.css #deck .her), and she would be put by the size she had: a
+  // pinch's change is at once, as under two fingers on a phone, body data-pinch, until a moment after the last)
+  bodyEl.dataset.pinch = 'on';
+  clearTimeout(zoomTo.off);
+  zoomTo.off = setTimeout(() => { if (!(window.KazeHands && window.KazeHands.pinching())) delete bodyEl.dataset.pinch; }, 400);
   Zoom.want = want;
   zoomHere(true);
-  const wide = bodyEl.dataset.view === 'home' || bodyEl.dataset.sheet === 'dock';
-  if (was && wide && k.surface && k.stagePoint && !(k.ragdoll && k.ragdoll.busy)) {
-    k.surface('floor', { along: k.stagePoint(was.left + was.width / 2, was.top)[0] - canvas.offsetWidth / 2, now: true });
-  }
+  if (!was || !was.width || !k.surface || !k.stagePoint || (k.ragdoll && k.ragdoll.busy) || k.surface() !== 'floor') return true;
+  const now = canvas.getBoundingClientRect(), r = now.width / was.width;
+  const left = bodyEl.dataset.sheet === 'dock' || !Number.isFinite(px) ? was.left + (was.width - now.width) / 2 : px - (px - was.left) * r;
+  const span = Math.max(0, stageEl.clientWidth - canvas.offsetWidth);
+  k.surface('floor', { along: Math.min(span, Math.max(0, k.stagePoint(left, was.top)[0])), now: true });
+  return true;
+}
+let zoomKeep = 0;
+function zoomBy(factor, px) {
+  const want = Math.round(Math.min(ZOOM.most, zoomRoom(), Math.max(ZOOM.least, Zoom.here * factor)) * 1000) / 1000;
+  if (want === Zoom.here || !zoomTo(want, px)) return;
   clearTimeout(zoomKeep);
   zoomKeep = setTimeout(() => Kept.set('kaze.zoom', Zoom.want === ZOOM.normal ? null : String(Zoom.want)), 400);
 }
+// (a pinch that began over her stays hers to its end, though she grows smaller from under the fingers: the page never zooms halfway)
+const Pinch = { till: 0 };
 addEventListener('wheel', (e) => {
-  if (!e.ctrlKey || bodyEl.dataset.body !== 'on' || !window.KazeAvatar || !overHer(e.clientX, e.clientY)) return;
+  if (!e.ctrlKey || bodyEl.dataset.body !== 'on' || !window.KazeAvatar) return;
+  if (performance.now() > Pinch.till && !overHer(e.clientX, e.clientY)) return;
   e.preventDefault();
-  zoomBy(Math.exp(-e.deltaY * 0.01));
+  Pinch.till = performance.now() + 350;
+  zoomBy(Math.exp(-e.deltaY * 0.01), e.clientX);
 }, { passive: false });
 const Gesture = { at: 0 };
 if (!navigator.maxTouchPoints) {      // (a Mac's Safari; on an iPad two fingers are hands.js's)
   addEventListener('gesturestart', (e) => { if (bodyEl.dataset.body === 'on' && window.KazeAvatar && overHer(e.clientX, e.clientY)) { e.preventDefault(); Gesture.at = Zoom.here; } });
-  addEventListener('gesturechange', (e) => { if (Gesture.at) { e.preventDefault(); zoomBy(Gesture.at * e.scale / Zoom.here); } });
+  addEventListener('gesturechange', (e) => { if (Gesture.at) { e.preventDefault(); zoomBy(Gesture.at * e.scale / Zoom.here, e.clientX); } });
   addEventListener('gestureend', (e) => { if (Gesture.at) { e.preventDefault(); Gesture.at = 0; } });
 }
 function zoomHere(quiet) {
@@ -824,7 +850,7 @@ function zoomHere(quiet) {
   if (here === Zoom.here && pageEl.style.getPropertyValue('--zoom') === String(here)) return here;
   Zoom.here = here;
   pageEl.style.setProperty('--zoom', String(here));
-  if (!quiet) requestAnimationFrame(place);
+  if (!quiet) requestAnimationFrame(() => place(true));
   if (window.kazeDock) requestAnimationFrame(() => window.kazeDock.draw());
   footSoon();
   return here;
@@ -891,6 +917,12 @@ function roam() {
   if (!k || !canvas || typeof k.walkTo !== 'function' || now < Roam.next) return;
   Roam.next = now + 6000 + Math.random() * 8000;
   if (!lifeFree() || k.activity || (k.surface && k.surface() !== 'floor')) return;
+  // (17 Dec 2026, Albert: "it shouldn't get randomly interrupted, and stop because she wants to walk") nor in the middle of anything:
+  // a doing's way in or out, a gesture or a tease, his pick from her menu, an interlude of her own, her trip
+  if ((k.doing && k.doing()) || (k.gesture && k.gesture())) return;
+  const life = Life.days && Life.days.state ? Life.days.state() : null;
+  if (life && (life.activity || life.ask || life.interlude)) return;
+  if (window.KazeTrip && window.KazeTrip.state && window.KazeTrip.state().on) return;
   k.walkTo(Math.random() * Math.max(0, stageEl.clientWidth - canvas.offsetWidth));
 }
 function seeHer() {
@@ -898,7 +930,7 @@ function seeHer() {
   if (on !== Her.in) {
     Her.in = on;
     bodyEl.dataset.her = on ? 'in' : 'out';
-    if (on && bodyEl.dataset.view !== 'chat') requestAnimationFrame(place);
+    if (on && bodyEl.dataset.view !== 'chat') requestAnimationFrame(() => place(true));
   }
   const sheet = bodyEl.dataset.sheet;
   if (window.KazeRest) window.KazeRest.sleep(!Her.in || sheet === 'settings');
@@ -929,7 +961,7 @@ function fitHer() {
   let fit = Math.max(0.35, Math.min(1, (chatEl.clientHeight - text - (short.matches ? 4.5 : 3) * rem) / full));
   if (fit > 0.97) fit = 1;
   fit = Math.round(fit * 100) / 100;
-  if (pageEl.style.getPropertyValue('--fit') !== String(fit)) { pageEl.style.setProperty('--fit', String(fit)); requestAnimationFrame(place); }
+  if (pageEl.style.getPropertyValue('--fit') !== String(fit)) { pageEl.style.setProperty('--fit', String(fit)); requestAnimationFrame(() => place(true)); }
   // (Albert, 15 Dec 2026: "by default, bring back the dock for her so it's clear what are her restrictions", after "there's
   // quite a bit of empty space there, where the constraint box could still extend to") her display at home is as tall as
   // the screen leaves above the words under it, never less than it was: the words sit right over the message strip

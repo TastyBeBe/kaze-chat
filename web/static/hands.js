@@ -213,16 +213,7 @@
     const most = Math.min(ZOOM.most, zoomRoom());
     const want = Math.round(Math.min(most, Math.max(ZOOM.least, pinch.z0 * d / pinch.d0)) * 1000) / 1000;
     if (want === Zoom.want) return;
-    const k = window.KazeAvatar, canvas = stageEl.firstElementChild;
-    // (where she stands on the screen stays where it is while her stage grows or shrinks round her)
-    const was = canvas ? canvas.getBoundingClientRect() : null;
-    Zoom.want = want;
-    zoomHere(true);
-    const wide = bodyEl.dataset.view === 'home' || bodyEl.dataset.sheet === 'plan' || bodyEl.dataset.sheet === 'dock';
-    if (was && wide && k && k.surface && !(k.ragdoll && k.ragdoll.busy)) {
-      const x = k.stagePoint(was.left + was.width / 2, was.top)[0] - canvas.offsetWidth / 2;
-      k.surface('floor', { along: x, now: true });
-    }
+    zoomTo(want, (a.x + b.x) / 2);      // (app.js: the point of her between his fingers stays between them)
   }
   function endPinch() {
     pinch = null;
@@ -240,7 +231,7 @@
     }
     if (e.type === 'drop' && !e.slip && bitten && bitten.born === null) bitten.born = nowS();      // (her let-go: her lines left where she bit: BITE)
     // Back on her feet: she glitches back to her place (in a chat that is where no word is under her).
-    if (e.type === 'rest') { clearTimeout(backAt); backAt = setTimeout(() => { if (!hold && !pinch) place(); }, 120); }
+    if (e.type === 'rest') { clearTimeout(backAt); backAt = setTimeout(() => { if (!hold && !pinch) place(true); }, 120); }
   }
   // Where her lines are left and how they are turned (1 Dec 2026, Albert: "always like positioned around her mouth ... based on the
   // rotation of her head. So when she's upside down, the bite mark should be upside down"): as float.html's biteAt, on the picture

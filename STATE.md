@@ -39,3 +39,12 @@ each device pastes it into Settings (localStorage `kchat.key`); `tools/build_sit
 - Measured (M1 Pro, headless Chrome, iPad size, 20 s each): Kaze on 0.8-6.3 % main thread, 6-27 % CPU of one core
   (all Chrome, software drawing); off ~1 % / ~3 %.
 - Hide Kaze / Show Kaze in the menu; moves menu closes when any sheet opens; key storage asked to persist.
+10. (17 Dec, Albert) Fixed: (a) at home her emitter's ring flies off as in the dock the moment she walks or is held or thrown,
+   and flies back in under her feet once she has stood 0.6 s (dock.js ROAMING); (b) back on her feet after a throw, and when her
+   place is resized, she stays where she is (app.js place(true)); only the closet's middle and a change of view still take her to
+   her spot; (c) a trackpad pinch zooms at the pointer (two fingers: at their middle), at once (body data-pinch, no glide), and a
+   pinch begun over her stays hers to its end (app.js zoomTo, Pinch); (d) her wandering never starts while anything of hers is
+   going (a doing's way in or out, a gesture, his menu pick, an interlude, her trip), and her trip ends 'asleep' only if the page
+   really slept (one slow picture is no sleep: frog-trip.js slept). Headless check: walk dots off 1.35 s / back 3.0 s under her;
+   throw rests at 586 (middle 293); pinch out drift 0 px, in 3 px, page zoom 1; mouse grab after zoom: held; LSD from her menu
+   with two 0.7 s stalls: 'done', no walk.

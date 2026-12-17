@@ -66,6 +66,10 @@ export function makeFrogTrip({ kaze, herEl, host, under, over, scale, samples = 
     box.style.top = `${top}px`; box.style.height = `${tall}px`; box.style.width = `${Math.ceil(CW)}px`;
   };
   layBox();
+  // (17 Dec 2026, Albert: "the animation got interrupted out of nowhere ... it shouldn't get randomly interrupted") a page that slept
+  // ends the trip; one slow picture of hers (a computer drawing her frog for the first time) is no sleep: the trip goes on from there
+  let slept = false;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) slept = true; });
   let trip = null, pending = null, begun = null;                 // (the trip under way; her activity begun before the frog was made; the last one taken)
   // (its moments, told on its own clock, to her player on hers, only those of its plan: frog-change.html frogSound)
   const frogSound = (type, data) => {
@@ -278,7 +282,8 @@ export function makeFrogTrip({ kaze, herEl, host, under, over, scale, samples = 
     T.lastAfter = t;
     if (!free()) return cut(T, 'page');
     if (kaze.ragdoll && kaze.ragdoll.busy) return cut(T, 'hand');
-    if (t - T.last > 0.5) return cut(T, 'asleep');
+    if (t - T.last > 0.5 && (slept || t - T.last > 5)) return cut(T, 'asleep');
+    slept = false;
     if (kaze.surface() !== 'floor') return cut(T, 'surface');
     if (t < T.back && kaze.activity !== 'frog') {                // (his pick from her menu before she was back)
       if (t < T.away - PACE.lead - 0.06) { finish(T, 'picked'); return; }      // (before her magic: her body finishes it its own way, without the frog)

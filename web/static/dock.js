@@ -163,10 +163,10 @@
     // she is away from it, its place stays where it was last drawn and its dots fly off from there (never after her).
     const feet = parseFloat(deck.dataset.x), middle = em.offsetLeft + em.clientLeft + w / 2, most = Math.max(0, Math.floor((w / 2 - rx * 1.02 - 4) / E.pitch));
     const mine = Number.isFinite(feet) ? Math.max(-most, Math.min(most, Math.round((feet - middle) / E.pitch))) : 0;
-    const docked = body.dataset.sheet === 'dock';
-    const dots = !docked ? mine : em.hasAttribute('data-away') || backPending ? Math.max(-most, Math.min(most, lastDots)) : 0;
+    const docked = body.dataset.sheet === 'dock', flies = docked || roams();
+    const dots = !flies ? mine : em.hasAttribute('data-away') || backPending ? Math.max(-most, Math.min(most, lastDots)) : docked ? 0 : mine;
     lastDots = dots;
-    const u = docked ? flown() : 0, seen = Math.pow(1 - u, FLY.seen);      // (FLY: how far her dots have flown off)
+    const u = flies ? flown() : 0, seen = Math.pow(1 - u, FLY.seen);      // (FLY: how far her dots have flown off)
     const key = `${w} ${h} ${ratio} ${p} ${dots} ${size} ${zoom} ${body.dataset.view} ${body.dataset.sheet} ${u.toFixed(4)}`;
     if (key === drawn) return;
     drawn = key;
@@ -237,27 +237,39 @@
     // (flown off while she was already back in the middle: the ring's place there now, unseen, and its dots fly in)
     if (backPending && !em.hasAttribute('data-away')) { backPending = false; drawEmitter(); flyTo(0); }
   }
+  /* ROAMING (17 Dec 2026, Albert: "in the Kaze app ... when she starts walking around or when you throw her around, the dots just fade
+     away and disappear"): at home she walks about her display, and its ring no longer goes with her feet: it flies off as in the dock
+     the moment she walks or his hand or the air has her, and flies back in under her feet once she has stood STAND seconds where she
+     is (a doing in one place, a step or two of a dance within half a dot, keeps it). */
+  const STAND = 0.6;
+  const roams = () => body.dataset.view === 'home' && (!body.dataset.sheet || body.dataset.sheet === 'drawer');
+  let stood = { x: NaN, at: -9 };
   const away = () => {
     const k = her();
-    if (k && k.ragdoll && k.ragdoll.busy) return true;
+    if (k && k.ragdoll && k.ragdoll.busy) { stood.at = dockClock.now(); return true; }
     const feet = parseFloat(deck.dataset.x), middle = em.offsetLeft + em.clientLeft + em.clientWidth / 2;
-    return Number.isFinite(feet) && Math.abs(feet - middle) > E.pitch / 2;
+    if (!Number.isFinite(feet)) return false;
+    if (body.dataset.sheet === 'dock') return Math.abs(feet - middle) > E.pitch / 2;
+    const now = dockClock.now();
+    if (!(Math.abs(feet - stood.x) <= E.pitch / 2)) { const first = !Number.isFinite(stood.x); stood = { x: feet, at: first ? -9 : now }; }
+    return now - stood.at < STAND;
   };
   let watching = 0;
   function watchAway() {
     watching = 0;
-    const docked = body.dataset.sheet === 'dock', now = docked && away();
+    const docked = body.dataset.sheet === 'dock', flies = docked || roams(), now = flies && away();
     if (now !== em.hasAttribute('data-away')) {
       em.toggleAttribute('data-away', now);
-      if (!docked) { fly = { from: 0, to: 0, at: 0, long: 0 }; backPending = false; drawEmitter(); }      // (the dock shut: home as ever)
+      if (!flies) { fly = { from: 0, to: 0, at: 0, long: 0 }; backPending = false; drawEmitter(); }      // (the dock shut, a chat: as ever)
       else if (now) { backPending = false; flyTo(1); }                                  // (taken: off they fly, from where they are)
-      else if (lastDots !== 0 && flown() < 1) backPending = true;                       // (the ring elsewhere and still seen: first all gone)
+      else if ((!docked || lastDots !== 0) && flown() < 1) backPending = true;          // (the ring elsewhere and still seen: first all gone)
       else { drawEmitter(); flyTo(0); }                                                 // (back: in the middle, flying in)
     }
-    if (docked) watching = requestAnimationFrame(watchAway);
+    if (flies) watching = requestAnimationFrame(watchAway);
+    else stood = { x: NaN, at: -9 };
   }
   // (at once as the sheet changes, before its styles are worked out: the dock never opens on a ring that is not hers)
-  new MutationObserver(() => { cancelAnimationFrame(watching); watchAway(); }).observe(body, { attributes: true, attributeFilter: ['data-sheet'] });
+  new MutationObserver(() => { cancelAnimationFrame(watching); watchAway(); }).observe(body, { attributes: true, attributeFilter: ['data-sheet', 'data-view'] });
   watchAway();
 
 
