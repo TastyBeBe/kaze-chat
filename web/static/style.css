@@ -496,24 +496,37 @@ body[data-voice="on"] #input, body[data-voice="on"] .send { display: none; }
 
 .toast { position: fixed; left: 50%; bottom: calc(8.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: var(--surface-2); border: 1px solid var(--line); border-radius: .625rem; padding: .625rem .875rem; font-size: .9375rem; max-width: min(90vw, 28rem); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .5); }
 
-/* (17 Dec 2026) while she is being made: where she will stand, a ring of twelve dots like her emitter's, its light stepping round
-   (accent, then two fading behind it), and "Loading Kaze" under it in the instrument's dot letters. Seen only if it takes longer
-   than a moment; gone the moment she is there (index.html KazeBody.on: body data-her-load). */
+/* (17 Dec 2026) while she is being made: where she will stand, a ring of twelve dots, its light stepping round, and "Loading
+   Kaze" under it in the instrument's dot letters. Seen only if it takes longer than a moment; gone the moment she is there
+   (index.html KazeBody.on: body data-her-load). (Albert, 17 Dec 2026: "the loading dots should be kind of like in the same style as
+   Kaze is ... the light blue, same color as she is, and like same like kind of glitchy dots ... the same kind of resolution she is")
+   each dot is drawn as she is (measured off her picture): her blue (#6c9cd2) crossed by her hologram's scan lines (a line every
+   3 px), her ink's dark edge, her white-cyan rim (#e4f0f0) and her cyan glow; the lit one brighter; and now and then the ring
+   and its words glitch as she does (slices thrown aside, an accent and a cyan ghost: her-out, the wordmark's slices). */
 #her-loading { position: absolute; left: 50%; top: calc(var(--home-deck, 31rem) * .45); transform: translate(-50%, -50%); display: grid; justify-items: center; gap: .875rem; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s var(--out), visibility 0s linear .25s; }
 body[data-her-load="on"] #her-loading { opacity: 1; visibility: visible; transition: opacity .3s var(--out) .35s, visibility 0s linear .35s; }
 body[data-view="chat"]:not([data-sheet="dock"]):not([data-sheet="plan"]) #her-loading { left: auto; right: 1.5rem; top: auto; bottom: 1.25rem; transform: none; }
 body[data-her="out"] #her-loading { display: none; }
 #her-loading .ring { position: relative; width: 4rem; height: 4rem; }
-#her-loading .ring i { position: absolute; left: 50%; top: 50%; width: .375rem; height: .375rem; margin: -.1875rem 0 0 -.1875rem; border-radius: 50%; background: var(--text); opacity: .16;
-  transform: rotate(calc(var(--i) * 30deg)) translateY(-1.75rem); animation: her-loading 1.2s steps(1, end) infinite; animation-delay: calc(var(--i) * .1s - 1.2s); }
+#her-loading .ring i { position: absolute; left: 50%; top: 50%; width: .5rem; height: .5rem; margin: -.25rem 0 0 -.25rem; border-radius: 50%; opacity: .22;
+  background: repeating-linear-gradient(to bottom, rgb(8 16 44 / .4) 0 1px, transparent 1px 3px), #6c9cd2;
+  box-shadow: inset 0 0 0 1px rgb(26 36 86 / .7), 0 0 0 1px rgb(228 240 240 / .75), 0 0 6px 1px rgb(120 205 255 / .5);
+  transform: translate(calc(sin(var(--i) * 30deg) * 1.75rem), calc(cos(var(--i) * 30deg) * -1.75rem));      /* (placed round, never turned: her scan lines lie flat) */ animation: her-loading 1.2s steps(1, end) infinite; animation-delay: calc(var(--i) * .1s - 1.2s); }
 #her-loading .ring i:nth-child(1) { --i: 0; } #her-loading .ring i:nth-child(2) { --i: 1; } #her-loading .ring i:nth-child(3) { --i: 2; }
 #her-loading .ring i:nth-child(4) { --i: 3; } #her-loading .ring i:nth-child(5) { --i: 4; } #her-loading .ring i:nth-child(6) { --i: 5; }
 #her-loading .ring i:nth-child(7) { --i: 6; } #her-loading .ring i:nth-child(8) { --i: 7; } #her-loading .ring i:nth-child(9) { --i: 8; }
 #her-loading .ring i:nth-child(10) { --i: 9; } #her-loading .ring i:nth-child(11) { --i: 10; } #her-loading .ring i:nth-child(12) { --i: 11; }
-@keyframes her-loading { 0% { opacity: 1; background: var(--accent); } 8.333% { opacity: .62; background: var(--text); } 16.667% { opacity: .34; } 25%, 100% { opacity: .16; } }
-#her-loading .words { font: 700 .875rem/1 var(--dots); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+@keyframes her-loading { 0% { opacity: 1; filter: brightness(1.45); } 8.333% { opacity: .72; filter: none; } 16.667% { opacity: .44; } 25%, 100% { opacity: .22; } }
+body[data-her-load="on"] #her-loading { animation: her-loading-glitch 2.9s steps(1, end) infinite; }
+@keyframes her-loading-glitch {
+  0%, 80% { clip-path: none; translate: 0 0; filter: none; }
+  82% { clip-path: inset(6% 0 52% 0); translate: -5px 0; filter: drop-shadow(2px 0 rgb(255 61 110 / .7)) drop-shadow(-2px 0 rgb(120 220 255 / .75)); }
+  84.5% { clip-path: inset(46% 0 20% 0); translate: 6px 0; filter: drop-shadow(-2px 0 rgb(255 61 110 / .7)) drop-shadow(2px 0 rgb(120 220 255 / .75)); }
+  87% { clip-path: inset(70% 0 4% 0); translate: -3px 0; filter: drop-shadow(2px 0 rgb(120 220 255 / .75)); }
+  89%, 100% { clip-path: none; translate: 0 0; filter: none; } }
+#her-loading .words { font: 700 .875rem/1 var(--dots); letter-spacing: .08em; text-transform: uppercase; color: #cfe2f2; text-shadow: 0 0 6px rgb(120 205 255 / .55); white-space: nowrap; }
 body[data-view="chat"]:not([data-sheet="dock"]):not([data-sheet="plan"]) #her-loading .words { font-size: .75rem; }
-@media (prefers-reduced-motion: reduce) { #her-loading .ring i { animation: none; opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { #her-loading .ring i { animation: none; opacity: .5; } body[data-her-load="on"] #her-loading { animation: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   #deck { transition: none; }

@@ -56,3 +56,9 @@ each device pastes it into Settings (localStorage `kchat.key`); `tools/build_sit
    "LOADING KAZE" in Doto, the font preloaded); checked on a 4 Mbit line: shown 0 to 37 s, gone 0.25 s after she appeared.
    The LSD trip finding was sent to "Kaze main" twice (SendMessage: expired undelivered; app send_message: unconfirmed, not
    seen in its transcript); Albert got a block to paste there.
+12. (17 Dec, Albert) Her floor dots no longer come and go while she is zoomed: a pinch (body data-pinch) is not a move
+   (dock.js away; check: 48 wheel steps out and in plus 2 s after, 0 of 68 samples away at home and in the dock, three runs;
+   a first run had 6, most likely a step she was already in). The loading ring is drawn as she is (measured off her picture):
+   her blue #6c9cd2 with her scan lines (one every 3 px, kept flat: the dots are placed with sin/cos, never turned), her ink's
+   dark edge, her rim #e4f0f0 and her cyan glow; the lit dot brighter; every 2.9 s a 0.25 s glitch (slices thrown aside, an
+   accent and a cyan ghost); the words in her pale with her glow.

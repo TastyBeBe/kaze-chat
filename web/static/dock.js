@@ -261,6 +261,10 @@
     if (k && ((k.ragdoll && k.ragdoll.busy) || !upright(k))) { stood.at = dockClock.now(); return true; }
     const feet = parseFloat(deck.dataset.x), middle = em.offsetLeft + em.clientLeft + em.clientWidth / 2;
     if (!Number.isFinite(feet)) return false;
+    // (17 Dec 2026, Albert: "when you're zooming in and out on her, it seems like the dots just keep appearing and disappearing"):
+    // made larger or smaller her feet go across the screen, but she has not moved: while a pinch lasts (body data-pinch, app.js
+    // zoomTo, hands.js) she stands where she stands, and the ring stays with her
+    if (body.dataset.pinch === 'on') { stood = { x: feet, at: -9 }; return false; }
     if (body.dataset.sheet === 'dock') return Math.abs(feet - middle) > E.pitch / 2;
     const now = dockClock.now();
     if (!(Math.abs(feet - stood.x) <= E.pitch / 2)) { const first = !Number.isFinite(stood.x); stood = { x: feet, at: first ? -9 : now }; }
