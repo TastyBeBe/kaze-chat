@@ -319,7 +319,7 @@ export function makeFrogTrip({ kaze, herEl, host, under, over, scale, samples = 
       if (frog) { frog.destroy(); frog = null; }
       box.remove();
     },
-    state: () => (trip ? { on: true, start: trip.start, away: trip.away, back: trip.back, zero: trip.zero, fly: trip.fly, mirror: trip.mirror, at: trip.at,
+    state: () => (trip ? { on: true, frog: trip.last >= trip.away - 0.25 && trip.last < trip.back + 0.25, start: trip.start, away: trip.away, back: trip.back, zero: trip.zero, fly: trip.fly, mirror: trip.mirror, at: trip.at,
       herX: trip.herX, unit: trip.unit, feetY: trip.feetY, k: trip.k, plan: trip.plan.map((p) => [p.name, +p.from.toFixed(3), +p.x.toFixed(4), +p.h.toFixed(1)]),
       turns: trip.turns, left: trip.left, magic: trip.magic ? { drew: trip.magic.drew, box: trip.magic.box } : null, box: box.style.left }
       : { on: false, pending, ready: !!frog, failed }),

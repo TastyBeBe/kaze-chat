@@ -496,6 +496,24 @@ body[data-voice="on"] #input, body[data-voice="on"] .send { display: none; }
 
 .toast { position: fixed; left: 50%; bottom: calc(8.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: var(--surface-2); border: 1px solid var(--line); border-radius: .625rem; padding: .625rem .875rem; font-size: .9375rem; max-width: min(90vw, 28rem); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .5); }
 
+/* (17 Dec 2026) while she is being made: where she will stand, a ring of twelve dots like her emitter's, its light stepping round
+   (accent, then two fading behind it), and "Loading Kaze" under it in the instrument's dot letters. Seen only if it takes longer
+   than a moment; gone the moment she is there (index.html KazeBody.on: body data-her-load). */
+#her-loading { position: absolute; left: 50%; top: calc(var(--home-deck, 31rem) * .45); transform: translate(-50%, -50%); display: grid; justify-items: center; gap: .875rem; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s var(--out), visibility 0s linear .25s; }
+body[data-her-load="on"] #her-loading { opacity: 1; visibility: visible; transition: opacity .3s var(--out) .35s, visibility 0s linear .35s; }
+body[data-view="chat"]:not([data-sheet="dock"]):not([data-sheet="plan"]) #her-loading { left: auto; right: 1.5rem; top: auto; bottom: 1.25rem; transform: none; }
+body[data-her="out"] #her-loading { display: none; }
+#her-loading .ring { position: relative; width: 4rem; height: 4rem; }
+#her-loading .ring i { position: absolute; left: 50%; top: 50%; width: .375rem; height: .375rem; margin: -.1875rem 0 0 -.1875rem; border-radius: 50%; background: var(--text); opacity: .16;
+  transform: rotate(calc(var(--i) * 30deg)) translateY(-1.75rem); animation: her-loading 1.2s steps(1, end) infinite; animation-delay: calc(var(--i) * .1s - 1.2s); }
+#her-loading .ring i:nth-child(1) { --i: 0; } #her-loading .ring i:nth-child(2) { --i: 1; } #her-loading .ring i:nth-child(3) { --i: 2; }
+#her-loading .ring i:nth-child(4) { --i: 3; } #her-loading .ring i:nth-child(5) { --i: 4; } #her-loading .ring i:nth-child(6) { --i: 5; }
+#her-loading .ring i:nth-child(7) { --i: 6; } #her-loading .ring i:nth-child(8) { --i: 7; } #her-loading .ring i:nth-child(9) { --i: 8; }
+#her-loading .ring i:nth-child(10) { --i: 9; } #her-loading .ring i:nth-child(11) { --i: 10; } #her-loading .ring i:nth-child(12) { --i: 11; }
+@keyframes her-loading { 0% { opacity: 1; background: var(--accent); } 8.333% { opacity: .62; background: var(--text); } 16.667% { opacity: .34; } 25%, 100% { opacity: .16; } }
+#her-loading .words { font: 700 .875rem/1 var(--dots); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+body[data-view="chat"]:not([data-sheet="dock"]):not([data-sheet="plan"]) #her-loading .words { font-size: .75rem; }
+@media (prefers-reduced-motion: reduce) { #her-loading .ring i { animation: none; opacity: .4; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   #deck { transition: none; }

@@ -48,3 +48,11 @@ each device pastes it into Settings (localStorage `kchat.key`); `tools/build_sit
    really slept (one slow picture is no sleep: frog-trip.js slept). Headless check: walk dots off 1.35 s / back 3.0 s under her;
    throw rests at 586 (middle 293); pinch out drift 0 px, in 3 px, page zoom 1; mouse grab after zoom: held; LSD from her menu
    with two 0.7 s stalls: 'done', no walk.
+11. (17 Dec, Albert) Her dots only while she stands: off while held, in the air, lying or getting up, on a wall or the ceiling,
+   lying or sitting in the air in a doing (her.js afloat(): video, video2, lounge, lounge2, sleep, doze, reading), and while
+   the frog is there in her LSD trip (frog-trip.js state().frog); at home back 0.6 s after she stands (checked: lounge off
+   0.3-24.8 s, back 0.6 s after landing; trip off from the frog 11.4 s to 34.5 s, 'done'). A loading ring while she is made
+   (index.html body data-her-load from the first picture, style.css #her-loading: twelve dots, the lit one in the accent,
+   "LOADING KAZE" in Doto, the font preloaded); checked on a 4 Mbit line: shown 0 to 37 s, gone 0.25 s after she appeared.
+   The LSD trip finding was sent to "Kaze main" twice (SendMessage: expired undelivered; app send_message: unconfirmed, not
+   seen in its transcript); Albert got a block to paste there.

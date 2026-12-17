@@ -21428,6 +21428,9 @@ void main() {
     tint(name, part, colour) { const p = props[name]; for (const m of p.fills[part]) m.uniforms.uInk.value.set(...(colour || p.colours[part])); return true; },
     // For checks: what she is doing just now: the activity, which part of it (enter, loop, leave), the gesture, how much of it is there.
     doing: () => (S.chain ? { activity: S.chain.activity, phase: S.chain.phase, clip: S.chain.name, share: S.chain.share, start: S.chain.start, way: (S.chain.phase === 'loop' && S.chain.way) || null } : null),
+    // (17 Dec 2026, Kaze chat: her dots only while she stands) how far a doing of hers has her off her floor just now, lying or
+    // sitting in the air (ACTIVITIES floats: her videos, lounging, sleep, doze, reading): 0 standing, 1 all the way
+    afloat: () => (S.chain && ACTIVITIES[S.chain.activity] && ACTIVITIES[S.chain.activity].floats ? S.chain.share || 0 : 0),
     gesture: () => (S.act ? S.act.name : S.want || null),      // (behaviour round, for checks: the tease or gesture under way, or the one waiting)      // (start: when its gesture began; way: how she breathes her smoke out this time: SMOKE_WAYS)
     // Her smoking's ways of breathing out (SMOKE_WAYS), and smoke(way): her NEXT breath is that one, whatever chance would
     // have drawn (null: chance again). Returns the way that will be taken, or null.

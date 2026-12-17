@@ -14,11 +14,12 @@
 <link rel="apple-touch-icon" href="/static/icon-192.png">
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/chat.css">
+<link rel="preload" href="/static/vendor/fonts/doto/Doto.woff" as="font" type="font/woff" crossorigin>
 </head>
 <!-- Kaze chat: a plain Claude chatbot with Kaze from the phone app (her body, her place, her closet and her moves).
      Answers come from Claude through the owner's own API key, kept on this device only (Settings). No sounds: her body
      is never given any, and nothing here speaks. The one use of sound is dictation, which writes into the message box. -->
-<body data-view="home" data-sheet="">
+<body data-view="home" data-sheet="" data-her-load="on">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
@@ -55,6 +56,7 @@
     <canvas id="meter" aria-hidden="true"></canvas>
     <canvas id="emitter" aria-hidden="true"></canvas>
     <div class="her" aria-hidden="true"><div id="kaze-stage"></div></div>
+    <div id="her-loading" role="status" aria-live="polite"><span class="ring" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="words">Loading Kaze</span></div>
     <p id="plate" aria-hidden="true"></p>
     <p id="clock" aria-hidden="true"></p>
     <button id="dock-key" hidden aria-label="Open her projection dock"></button>
@@ -199,9 +201,18 @@ async function make() {
   window.dispatchEvent(new Event('kaze'));
 }
 window.KazeBody = {
-  on() { wanted = true; if (window.KazeAvatar || making) return making; making = make().finally(() => { making = null; }); return making; },
+  // (17 Dec 2026, Albert: "it takes a while before she loads ... an in theme loading circle ... and ... a text below it saying like
+  // loading Kaze") while she is being made her place shows a ring of dots and "Loading Kaze" (style.css #her-loading)
+  on() {
+    wanted = true;
+    if (window.KazeAvatar || making) return making;
+    document.body.dataset.herLoad = 'on';
+    making = make().finally(() => { making = null; delete document.body.dataset.herLoad; });
+    return making;
+  },
   off() {
     wanted = false;
+    if (!making) delete document.body.dataset.herLoad;
     const kaze = window.KazeAvatar;
     if (!kaze) return;
     try { if (window.KazeTrip) window.KazeTrip.end('off'); } catch { /* over already */ }
@@ -211,7 +222,9 @@ window.KazeBody = {
     window.dispatchEvent(new Event('kaze'));
   },
 };
-if (document.body.dataset.body !== 'on') { window.KazeAvatar = null; window.dispatchEvent(new Event('kaze')); } else window.KazeBody.on();
+// (her loading ring is up from the first picture of the page, body data-her-load in its tag: gone once she is made, or at once
+// when her visual is off)
+if (document.body.dataset.body !== 'on') { delete document.body.dataset.herLoad; window.KazeAvatar = null; window.dispatchEvent(new Event('kaze')); } else window.KazeBody.on();
 </script>
 </body>
 </html>

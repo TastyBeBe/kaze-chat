@@ -244,9 +244,21 @@
   const STAND = 0.6;
   const roams = () => body.dataset.view === 'home' && (!body.dataset.sheet || body.dataset.sheet === 'drawer');
   let stood = { x: NaN, at: -9 };
+  // (17 Dec 2026, Albert: "the dots should only appear when she's standing, but not when ... her legs are above the ground. When
+  // she's like laying or stuff like that, the dots shouldn't be there") off her feet she is away too, wherever she is: held,
+  // in the air, lying or getting up (her bodies busy), on a wall or the ceiling, lying or sitting in the air in a doing of hers
+  // (her body's afloat()), the frog instead of her in her LSD trip; at home her dots come back once she has stood STAND seconds
+  const upright = (k) => {
+    try {
+      if (typeof k.surface === 'function' && k.surface() !== 'floor') return false;
+      if (typeof k.afloat === 'function' && k.afloat() > 0.02) return false;
+      const T = window.KazeTrip && window.KazeTrip.state ? window.KazeTrip.state() : null;
+      return !(T && T.on && T.frog);
+    } catch { return true; }
+  };
   const away = () => {
     const k = her();
-    if (k && k.ragdoll && k.ragdoll.busy) { stood.at = dockClock.now(); return true; }
+    if (k && ((k.ragdoll && k.ragdoll.busy) || !upright(k))) { stood.at = dockClock.now(); return true; }
     const feet = parseFloat(deck.dataset.x), middle = em.offsetLeft + em.clientLeft + em.clientWidth / 2;
     if (!Number.isFinite(feet)) return false;
     if (body.dataset.sheet === 'dock') return Math.abs(feet - middle) > E.pitch / 2;
