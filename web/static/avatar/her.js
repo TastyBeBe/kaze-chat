@@ -1190,7 +1190,7 @@ const LIFE_FACES = {
   poked: ['unamused', 'eyeroll', 'angry'], placed: ['unamused', 'relieved', 'skeptical'], struggled: ['angry', 'furious'], tail: ['furious', 'angry'], bit: ['devil', 'smug', 'triumph'],
   music: ['happy', 'relieved', 'starstruck'], music_drums: ['starstruck', 'happy'], music_feel: ['relieved', 'happy'],
   thinking: ['thinking', 'skeptical', 'confused'], think_turn: ['confused', 'thinking'],
-  smoking: ['smug', 'bored', 'relieved'], smoke_blow: ['smug', 'relieved'], cough: ['sweat', 'embarrassed', 'grimace'], cigarette: ['smug', 'bored'],
+  smoking: ['smug', 'bored', 'relieved'], smoke_blow: ['smug', 'relieved'], cough: ['sweat', 'embarrassed', 'grimace'],
   video: ['surprised', 'thinking', 'happy'], video_laugh: ['laughing', 'tears', 'rofl'], video_roll: ['eyeroll', 'unamused', 'bored'],
   video2: ['surprised', 'thinking', 'happy'], video2_laugh: ['laughing', 'tears', 'rofl'], video2_roll: ['eyeroll', 'unamused', 'bored'],
   coding: ['thinking', 'skeptical', 'confused'], code_lost: ['triumph', 'devil', 'starstruck'],
@@ -4635,9 +4635,6 @@ const ACTIVITIES = {
   //             she lights it with that; she takes it and breathes out. Then: she holds it beside her, between her
   //             first two fingers; a slow drag (its end flares), a breath out, a ring at him; a cloud blown at him.
   smoking: { enter: 'smoke_in', loops: ['smoke_hold', 'smoke_drag', 'smoke_hold', 'smoke_blow'], leave: 'smoke_out', props: ['joint'], eyes: 'half', mood: 'idle' },
-  //   cigarette her smoking as it was until 15 Nov, 23:17 (a cigarette between two fingers that is simply there; flat
-  //             puffs): kept as a variant beside the joint, not one of the 25
-  cigarette: { enter: 'cig_in', loops: ['cig_hold', 'cig_drag'], leave: 'cig_out', props: ['cigarette'], eyes: 'half', mood: 'idle' },
   //   video     she sits in the air a quarter turned, her chin on her fist, looking down at a screen that floats
   //             beyond her knees, the way she faces (he sees its back, and what it shows through it); a silent
   //             laugh, rolled eyes, a glance up at him. Her ankles crossed, her right shin before her left (his
@@ -5482,7 +5479,7 @@ const CHAIN = { cross: 0.4 };                     // seconds she takes from the 
 // her lips (her face is at 0.110 there). Smoke leaves it, and a drawn effect 'at' the mouth. (Until 16 Nov it was
 // [0, 0.79, 0.165]: 0.032 above her drawn mouth and 0.055 before her face; a breath out began beside her eye.)
 const MOUTH = [-0.0103, 0.7584, 0.122];
-// Her joint in her right hand: between her first two fingers, along the way her palm faces (as her cigarette lies). How
+// Her joint in her right hand: between her first two fingers, along the way her palm faces. How
 // far its mouth end stands out of her fingers on her palm's side, and how far its lit end reaches the other way.
 // (Until 16 Nov it was pinched on top of her fist and lay across the picture at her lips: his verdict: "it should be
 // like facing front when it's in her mouth", and held "how normal people hold joint".)
@@ -6307,7 +6304,7 @@ function faceBase(model, first, end, wings = null, skip = null) {
 //              before they come; for her doze (her fists at her chin went 0.007 into it); for coding (its code panel floats in
 //              past her temple 0.003 from her hair and went 0.019 into the mask): the check of 16 Nov. Since 22 Nov, as nothing
 //              of her mouth may show through it, for everything her MOUTH does with something: her blown kiss (her hand at her
-//              lips, the heart from them), her joint and the old cigarette (between her lips, the smoke out of them) and her
+//              lips, the heart from them), her joint (between her lips, the smoke out of them) and her
 //              bite ('bite': from its winding up, while her bodies have her, until she is at rest again; her teeth at his
 //              finger). What her mouth does alone stays under the knit: talking and her yapping, her laughs, sighs and grins,
 //              her teeth bared while he holds her (their drawing is not shown larger while the knit is on). And where her
@@ -6339,17 +6336,17 @@ function faceBase(model, first, end, wings = null, skip = null) {
 //   secretary, aviators, blades, shades     four pairs of glasses (secretary glasses with cat-eye frames; pilot sunglasses;
 //              blade sunglasses, one shield; plain sunglasses): on her mask they sit further out. Her big eyes sit low, so
 //              their lower rims are at her mouth's height: a pair comes off where her hand went into it (her blown kiss, her
-//              phone) or what she holds came within 0.002 of it (her book held up to read, the old cigarette at her lips):
+//              phone) or what she holds came within 0.002 of it (her book held up to read):
 //              each pair's own list, measured (the blade shield, frameless and higher, keeps on for the kiss and the phone).
 //              Since their lift of 28 Nov (wear_head.py GLASSES_FIT) none of that comes near them: measured again on 12 Dec
 //              (kaze-look-138), every loop of hers in its order with each pair on, her Mac page, wear_check.py clip by clip:
 //              her hands in none of them (0 deep, her blown kiss and her selfie too, and looked at), her phone 0.053 off at
-//              the nearest (her selfie), her book 0.040, her cigarette 0.044. Each pair stays on whatever she does.
+//              the nearest (her selfie), her book 0.040. Each pair stays on whatever she does.
 // (made by tools/model/wear_build.py and wear_head.py into avatar/her-wear.json)
 const WEAR_ITEMS = {
   dress: { slot: 'body' },
   tank: { slot: 'body' },
-  mask: { slot: 'face', off: ['headphones', 'doze', 'lounge_sigh', 'kiss', 'joint', 'cigarette', 'bite', 'sleep', 'stretch', 'shoulder', 'shoulder2', 'video', 'video2'] },      // (kiss ... shoulder2: 22 Nov, above; video, video2: her hand at her chin 0.0065 in the knit's neck, part 2b, 22 Nov; kaze-look-138, 12 Dec: no longer coding, lounge only her sigh; kaze-dress-138, 12 Dec: not for her gum, her food or her frog's tab, above; and with MASK_MOUTH 'down' or 'drawn' not for her kiss, her joint or her cigarette either)
+  mask: { slot: 'face', off: ['headphones', 'doze', 'lounge_sigh', 'kiss', 'joint', 'bite', 'sleep', 'stretch', 'shoulder', 'shoulder2', 'video', 'video2'] },      // (kiss ... shoulder2: 22 Nov, above; video, video2: her hand at her chin 0.0065 in the knit's neck, part 2b, 22 Nov; kaze-look-138, 12 Dec: no longer coding, lounge only her sigh; kaze-dress-138, 12 Dec: not for her gum, her food or her frog's tab, above; and with MASK_MOUTH 'down' or 'drawn' not for her kiss or her joint either)
   hat: { slot: 'top', off: ['headphones'] },      // (on the mask: its shape fitted to the knit, her-wear.json pm; until 17 Nov, evening, lifted 0.011 as one piece)      // (headphones: kaze-behaviour-11, below)
   beanie: { slot: 'top', under: ['mask'], off: ['headphones'] },      // (17 Nov: his words "give her a beanie"; her headphones' band would cross it)
   barrette: { slot: 'hair', under: ['mask', 'beanie'] },
@@ -6357,9 +6354,9 @@ const WEAR_ITEMS = {
   sunflower: { slot: 'hair', under: ['mask', 'beanie'] },
   // (what came into each pair, the check of 16 Nov: her hand in her kiss 0.0042 / 0.0088 / 0.0022 / 0.0060 deep, in her
   // phone's selfie 0.0052 / 0.0066 / 0.0025 / 0.0084; her phone 0.0007 / 0.0004 / 0.0020 / 0.0009 near; her book
-  // 0.0037 / 0.0001 / 0.0015 / 0.0003; the old cigarette 0.0003 / 0.0013 / 0.0027 / 0.0021; in that order of pairs)
+  // 0.0037 / 0.0001 / 0.0015 / 0.0003; in that order of pairs)
   // (kaze-look-138, 12 Dec 2026: none of that any more, every loop of hers measured with each pair on (above): no `off` for any pair.
-  // Until then: secretary kiss, phone, cigarette; aviators kiss, phone, reading, cigarette; blades reading; shades kiss, phone,
+  // Until then: secretary kiss, phone; aviators kiss, phone, reading; blades reading; shades kiss, phone,
   // reading, nails (her hand 0.0048 in, 17 Nov))
   secretary: { slot: 'eyes' },      // (the glasses on the mask: fitted to the knit, pm; until 17 Nov, evening, 0.006 forward)
   aviators: { slot: 'eyes' },
@@ -6759,7 +6756,7 @@ float knitBrows() {                               // (how much of her brows' ink
 // to test with for the ski mask, and the second thing I want to test is just displaying the mouth over her ski mask." And, of her
 // smoking (through Kaze main): "the smoking over the ski mask should be possible. She just needs to do the same thing as with the
 // eating." MASK_MOUTH `way`, the one switch:
-//   '1.3.7'  as 1.3.7, until he picks: the mask comes off for her blown kiss, her joint and her cigarette (22 Nov); for her food,
+//   '1.3.7'  as 1.3.7, until he picks: the mask comes off for her blown kiss and her joint (22 Nov); for her food,
 //            her gum and her frog's tab it stays on over her mouth.
 //   'down'   V1, she pulls it down a little: while her mouth is busy (`doing`: those activities, her blown kiss, a piece of gum in
 //            her mouth) the slot's lower edge comes down in the middle, a soft U from the slot's lower edge `wide` either side of
@@ -6791,7 +6788,7 @@ float knitBrows() {                               // (how much of her brows' ink
 // nachos brings the line down on her mouth, so that 0.005 (two pixels facing you at rest) left one on his phone, her chewing mouth
 // gone into the line, and so did 0.008; from 0.0085 two everywhere on his phone and two to four on his Mac. 0.0085: under a third of
 // her mouth's height, about two and a half of his phone's pixels and two of his Mac's points. Her lips round her joint stayed where
-// they were until round 2 (below: now they and her joint go down too); her mouth round her cigarette is drawn lower as her others are. What lies at her
+// they were until round 2 (below: now they and her joint go down too). What lies at her
 // mouth on her head goes down with it (`atMouth`: her gum's bubble and its films; the frog's tab laid on her tongue too, within
 // `tabIn` of her fingers' letting go of it, so that it settles there and never jumps); her food, her fingers and the tab in her
 // fingers come to it in her hands and reach it as before, that much lower.
@@ -6804,12 +6801,11 @@ float knitBrows() {                               // (how much of her brows' ink
 // whenever the knit is, whatever she does or says, every drawing of it `drop` lower (her lips round her joint too: her joint is held
 // that much lower, maskDropNow), and it changes height only as the mask comes or goes, in the knit's own squares. What comes out of
 // her mouth (her smoke, her breath, her kiss's heart: fxPlace 'mouth') and her gum's pops round her bubble come from there as well.
-// Her cigarette stays in her fingers: at her drags its end lies 5 of his phone's pixels under her mouth's middle on her skin, 4.2
-// from it lowered. At his phone's size her closed mouths' thin lines were lost among the knit's ribs; `ink`: their alpha on the knit
+// At his phone's size her closed mouths' thin lines were lost among the knit's ribs; `ink`: their alpha on the knit
 // (only) times this, so that their soft edges are inked as their middles: her closed mouths' darkest half 74.5 to 48 of 255 on his
 // phone (the knit's middle 151), 63.7 to 39 on his Mac, the same shape (r2 mvis.mjs).)
-const MASK_MOUTH = { way: 'drawn', doing: ['smoking', 'cigarette', 'nachos', 'icecream', 'mango', 'gum', 'frog', 'kiss', 'bite'],
-  offs: ['kiss', 'joint', 'cigarette', 'bite'], time: 0.09, wide: 0.07, below: 0.004, films: ['gumlips', 'gumface', 'gumbits'], lift: 0.008,
+const MASK_MOUTH = { way: 'drawn', doing: ['smoking', 'nachos', 'icecream', 'mango', 'gum', 'frog', 'kiss', 'bite'],
+  offs: ['kiss', 'joint', 'bite'], time: 0.09, wide: 0.07, below: 0.004, films: ['gumlips', 'gumface', 'gumbits'], lift: 0.008,
   drop: 0.0085, atMouth: ['bubble', 'gumlips', 'gumface', 'gumbits'], tabIn: 0.25, ink: 2 };
 const WEAR_MOUTH_GLSL = /* glsl */`
 #ifdef WEAR_MOUTH
@@ -8293,7 +8289,7 @@ float bellyCover() {
   const FX_LIGHT = fxDrawn ? [brush.light[0], brush.light[1]].map((v) => v / (Math.hypot(brush.light[0], brush.light[1]) || 1)) : null;
   const fxPrint = fxDrawn ? { value: new THREE.Vector4(brush.fxDots[0], brush.fxDots[1], brush.fxLines[0], brush.fxLines[1]) } : null;
   if (!lone) {                                // (her frog holds and shows none of it: none of it is made)
-    // (their colours: the sheet's darker blue; a pale blue for what is light or glows: a screen, a cigarette, smoke;
+    // (their colours: the sheet's darker blue; a pale blue for what is light or glows: a screen, smoke;
     // the cyan of her eyes for what burns: a flame, an ember; the hologram's own white for the heart of a flame and for
     // a spark. DETAIL: what is drawn on a thing (its pear, its title, its lens, its signs) takes her second tone SHADE on a
     // pale thing, PALE on a SHADE one (her keyboard's keys): made of her light. Until 19 Nov they took MARK, the near black
@@ -8438,8 +8434,8 @@ float bellyCover() {
     // A prop: its parts ({ shape, colour, line: false for a part without an outline }), and what it rides on: 'head'
     // (her head's bone, lifted as her head is), another bone's name, 'root' (it floats in her own space, where `at`
     // says: place, yaw, pitch, bob), or 'puffs' (smoke: `copies` of it, each set where its age says). frag, more: its
-    // own way of being painted (smoke breaks into scan lines). held: her hands are on it or one holds it (her keyboard,
-    // her cigarette): it is put away while a tease has her hands (see where props come and go).
+    // own way of being painted (smoke breaks into scan lines). held: her hands are on it or one holds it (her keyboard):
+    // it is put away while a tease has her hands (see where props come and go).
     const make = (name, parts, { rides = 'root', at = null, copies = 1, frag = null, more = null, held = false } = {}) => {
       const head = rides === 'head', sets = [], geometries = [], keyed = {}, rest = {};
       // (the painted look: this thing's light, in its own directions (propLit), and where its dabs are seeded)
@@ -8723,29 +8719,6 @@ float bellyCover() {
       const leaves = [1, 2, 3].map((k) => { const shape = solid(); leaf(shape, open + (Math.PI - 2 * open) * k / 4); return { shape, colour: PALE, key: 'leaf' + k, hidden: true }; });
       make('book', [{ shape: pages, colour: PALE }, { shape: lines, colour: SHADE, line: false, on: 0 }, { shape: spine, colour: SHADE }, ...leaves], { rides: 'mixamorig:Spine2', at: { place: [-0.02, 0.665, 0.23], yaw: 3.08, pitch: -0.7, bob: 0 }, held: true });
     }
-    // Her cigarette, in her resting body's space at her right hand: between her first two fingers, across them, its
-    // mouth end on her palm's side. It rides on her hand's bone (her fingers are held round it by the motion).
-    if (rig && rig.names['mixamorig:RightHandIndex2'] !== undefined) {
-      const o = (name) => rig.origin('mixamorig:RightHand' + name).toArray(), wrist = rig.origin('mixamorig:RightHand').toArray();
-      const along = unit(sub(o('Middle1'), wrist)), across = sub(o('Index1'), o('Pinky1'));
-      let palm = unit(cross(along, across));
-      if (palm[2] > 0) palm = palm.map((v) => -v);                 // (her resting palm faces back)
-      const between = [0, 1, 2].map((k) => (o('Index2')[k] + o('Middle2')[k] + o('Index3')[k] + o('Middle3')[k]) / 4);
-      const point = (far) => [0, 1, 2].map((k) => between[k] + palm[k] * far);
-      const paper = solid(), ember = solid();
-      // (a cartoon's cigarette: 0.018 thick and 0.11 long, about 3 by 18 pixels at 200 by 270; as it was first made,
-      // 0.0116 by 0.08, it was 2 by 14 and could not be told. Its mouth end is where it was; it grew at its ember.)
-      paper.tube([point(0.03), point(-0.058)], 0.009, 8);
-      ember.tube([point(-0.058), point(-0.08)], 0.009, 8);
-      make('cigarette', [{ shape: paper, colour: PALE }, { shape: ember, colour: SHADE, on: 0 }], { rides: 'mixamorig:RightHand', held: true });
-      // (tipEnd: its lit end, where its thread of smoke rises (FX.wisp; fxPlace 'tip'); axis: the way it grows, at its full
-      // thickness, as it comes into her hand (placeProp))
-      Object.assign(props.cigarette, { mouthEnd: point(0.03), tipEnd: point(-0.08), axis: unit(sub(point(-0.08), point(0.03))) });
-    }
-    // (Until 20 Nov a prop `smoke` stood here: five copies of one flat puff that left her mouth as she breathed out of her
-    // cigarette and broke into scan lines (SMOKE_FRAG, SMOKE, placeProp's `puffs`): "a stack of short horizontal white bars
-    // beside her horn, reads as a glitch", the eye review of 19 Nov. Her cigarette now breathes her smoke (FX.smoke):
-    // motion_more.py cigarette(), `breath()` in cig_drag.)
     // Her joint (his words of 15 Nov, 23:17: "she pulls out like digital joint and light it up and
     // start smoking ... make sure that it matches, of course, with her colors ... It's still like part of her").
     // The joint: a cone 0.195 long with a darker end to hold it by, between the first two fingers of her right hand, along
@@ -9010,7 +8983,7 @@ float bellyCover() {
       // (48 copies: four rings in the air at once, since 21 Nov: her smoking's rows of rings, smokeTake. Until then 12, one
       // ring. The 36 more put the thread of smoke off her joint, the one kind made after this, 0.0007 nearer him: nothing.)
       draw('arc', [{ shape: flat([arc]), colour: PALE }], 48, 0.008);
-      // the thread of smoke off her joint's or her cigarette's lit end (20 Nov; FX.wisp below): her smoke's own lobe, small; a
+      // the thread of smoke off her joint's lit end (20 Nov; FX.wisp below): her smoke's own lobe, small; a
       // cloud of its own (one depth, every outline behind every fill), so the two or three lobes of a wisp have one outline.
       // (Made last, after the ring, for the same reason as the smoke.)
       draw('wisp', [{ shape: flat([lobe]), colour: PALE }], 24, 0.008);
@@ -13864,7 +13837,7 @@ void main() {
   }
   const GUM_KEYS = { take: 0.12, again: 180, stick: 0.35, stuck: [20, 110] };
   const GUM_FREE = new Set(['flat', 'smirk', 'slit', 'round', 'slant', 'slant~']);      // (her mouth at rest, or her gum's own chew: slant, slant~)
-  const GUM_MOUTH_BUSY = new Set(['smoking', 'cigarette', 'nachos', 'icecream', 'mango', 'frog', 'sleep', 'doze']);
+  const GUM_MOUTH_BUSY = new Set(['smoking', 'nachos', 'icecream', 'mango', 'frog', 'sleep', 'doze']);
   // (her hands for her gum: where she can take a piece, peel the film off, take it out, by what she is doing; null: they cannot)
   const GUM_HANDS = { coding: { take: 'code_gum_take', peel: 'code_gum_peel', out: 'code_gum_out', stick: 'code_gum_stick', unstick: 'code_gum_unstick' },
     gum: { peel: 'gum_peel', out: 'gum_takeout' }, idle: { peel: 'gum_peel', out: 'gum_takeout' } };
@@ -14279,7 +14252,7 @@ void main() {
     else { ch.from = null; rig.layer(ch.name, local * CLIP_FPS, ch.share, QL, TL); }
   }
   // What she wears or holds goes where it belongs (a prop's `rides`: "things she wears or holds" above), grown from
-  // its own middle while it comes or goes (a long thin thing she holds, `axis`: her joint, her cigarette, along its length
+  // its own middle while it comes or goes (a long thin thing she holds, `axis`: her joint, along its length
   // at its full thickness: grown from its middle in all three ways it was a hair-thin sliver, until 20 Nov).
   const propAt = new THREE.Matrix4(), propMore = new THREE.Matrix4(), propTurn = new THREE.Euler(), mouthAt = new THREE.Vector3(), rollAxis = new THREE.Vector3();
   const overBone = new THREE.Matrix4(), overRel = new THREE.Matrix4();      // (kaze-behaviour-22: the mango's pit kept by her right hand, the clip's `over`, placeProp)
@@ -18331,7 +18304,7 @@ void main() {
   // like no nonsensical stuff ... combinations of stuff which would make absolutely no sense". What one of her faces brings is not drawn
   // where what she is doing already does that job or says the opposite (nonsense(): true, it is not drawn):
   //   - a sigh, a yawn or a yawn's tear out of a mouth that is breathing her smoke (her joint's thread, her smoke, her rings or her drag's
-  //     glow in the air: her smoking and her cigarette), or humming (her lounging's notes in the air): two breaths out of one mouth;
+  //     glow in the air: her smoking), or humming (her lounging's notes in the air): two breaths out of one mouth;
   //   - a face's tears while she rages at her game (game_throw, game_stomp): crying in the middle of her rage;
   //   - her coding's nervous sweat while a joyful face is up (starstruck, triumph, happy ...): her joy and her nerves at once.
   // The face itself comes as ever (her eyes, her mouth); only its extra is left out. (Her bored face's yawn is gone before its tear: FACES.)
@@ -18605,13 +18578,13 @@ void main() {
   // and slower (its rise eases out to nothing at the end of its life) and was cut off at its life's end, still above the floor.
   // Held, the thread hides that among the wisps under it; left, it stood alone. Now a wisp whose maker stops making it goes:
   // its maker (the lit thing it rose off, `tipOf`) no longer whole (put away for a tease, its way out), or the thread stopped
-  // (`effects.wisp.stop`: a gesture began that draws none of it in its first WISP.beat seconds: her hand lifting the joint or
-  // the cigarette to her lips, the way out: chainStep's begin). From its next drawing it rises on at least as fast as it did
+  // (`effects.wisp.stop`: a gesture began that draws none of it in its first WISP.beat seconds: her hand lifting the joint
+  // to her lips, the way out: chainStep's begin). From its next drawing it rises on at least as fast as it did
   // (WISP.rising: never slowing to a stop) and shrinks to nothing within WISP.go, its lobes together: 0.75 of itself, then
   // half, so a lobe already alone goes at once and the rest within two drawings. A lobe not yet out when it is left never
   // comes. The thread while she holds it is as it was.
   const WISP = { r: 0.0175, clear: 0.2, head: ['Head', 0, 0.8, 0], beat: 0.5, go: 1 / 3, rising: 0.06 }, wispH = new THREE.Vector3();
-  const tipOf = () => (props.joint && (props.joint.show > 0 || !props.cigarette || !(props.cigarette.show > 0)) ? props.joint : props.cigarette);      // (her joint; her cigarette when that is what she holds)
+  const tipOf = () => props.joint;      // (her joint's lit end)
   const wispLobe = (c) => {
     const seed = c.opt.seed ?? 1, k = c.k, own = (j) => fxChance(seed * 5.17 + k * 2.31 + 0.7, j), all = (j) => fxChance(seed * 3.37 + 1.9, j);
     return { q: k ? 0.8 + 0.15 * own(1) : 1, lag: k * (0.06 + 0.05 * own(2)), back: k * (1.1 + 0.5 * own(3)), side: (own(4) - 0.5) * 1.1, oval: 1.1 + 0.22 * own(5), turn: (own(6) - 0.5) * 0.8,
@@ -18832,7 +18805,7 @@ void main() {
     if (at && at.x !== undefined) return out.set(at.x, at.y, at.z || 0);
     if (Array.isArray(at)) rig.carry('mixamorig:' + at[0], out.set(at[1], at[2], at[3]), out);
     else if (at === 'mouth') rig.carry(B.head, out.set(MOUTH[0], MOUTH[1] - maskDropNow(), MOUTH[2] + 0.03), out);      // (kaze-mask-fix-138, round 2: out of her mouth on her ski mask's knit, maskDropNow)
-    else if (at === 'tip' && (props.joint || props.cigarette)) {      // (her joint's lit end; her cigarette's when that is what she holds)
+    else if (at === 'tip' && props.joint) {      // (her joint's lit end)
       const p = tipOf();
       out.set(...p.tipEnd).applyMatrix4(p.matrix);
     }
@@ -19949,7 +19922,7 @@ void main() {
           if (prop.lips) { const away = !!lips && local >= lips[0] && local < lips[1]; prop.grip = dt < 0 ? 1 : Math.max(0, Math.min(1, prop.grip + (away ? -dt : dt) / 0.14)); }
           // (a tease takes her hands: what they were on or held is put away while it lasts and comes back after it.
           // Left there, her hands went through her keyboard as they left it, 0.005 to 0.009 deep in all four teases,
-          // and her cigarette lay 0.009 in her hip while the beckon had her fist on it: 15 Nov, the pairings' gate.
+          // 15 Nov, the pairings' gate.
           // It comes back a fifth of a second after her hands are back, not as they arrive.)
           if ((S.act && !gumKeeps(S.act)) || (S.aside || 0) > 0.01) S.busy = t;      // (... or what she is doing is stepping aside for one)
           if (on && prop.held && ((S.act && !(gumKeeps(S.act) && GUM_KEEP.has(prop.name))) || (S.busy !== undefined && t >= S.busy && t - S.busy < 0.2))) on = false;      // (kaze-gum: her gum's gestures over her typing keep her keyboard and her screen)

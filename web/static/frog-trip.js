@@ -6,7 +6,7 @@
 // frog-change.html's scene, its approved look and moves (UPDATE 31 of the frog; UPDATE 10 and 14 of the behaviour round), on her own page:
 // her frog A9 alive (frog-rig.js), its plan after the swap, her magic (frog-magic.js), the frog's body in her depth (kaze.frogDepth), her
 // glitches held and her place and turn when she is back (her.js HER FROG CHANGE). It begins whenever her activity 'frog' begins (her menu's
-// "LSD trip", menu.js; never by herself, life.js LIFE.weights), on her own clock, live or in a film, and goes with her pictures (her.js
+// "LSD trip", menu.js; and by herself every 20 to 40 minutes on screen, life.js trip clock, 17 Dec 2026), on her own clock, live or in a film, and goes with her pictures (her.js
 // kaze.onPicture: the frog before her picture, as frog-change.html draws it first; her magic after it, reading both pictures).
 //
 // ONE WebGL CONTEXT (docs/CHARACTER.md point 10; Kaze main, 11 Dec: "NO second WebGL context on the phone"): the frog is drawn with her

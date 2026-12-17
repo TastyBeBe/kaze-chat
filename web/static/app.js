@@ -867,6 +867,9 @@ const lifeFree = () => {
   return !!kaze && !bodyEl.dataset.sheet && Her.in && !document.hidden
     && !(kaze.ragdoll && (kaze.ragdoll.busy || (kaze.ragdoll.state && kaze.ragdoll.state() !== 'rest')));
 };
+// (trip clock, 17 Dec 2026: life.js counts time to her next LSD trip only while she is on screen: in her place, the page in front,
+// not under Settings, where she sleeps)
+const herShown = () => !!window.KazeAvatar && Her.in && !document.hidden && bodyEl.dataset.sheet !== 'settings';
 window.kazeTripFree = () => !document.hidden && bodyEl.dataset.sheet !== 'dock' && !(window.KazeHands && window.KazeHands.pinching());
 function startLife() {
   const kaze = window.KazeAvatar;
@@ -874,7 +877,7 @@ function startLife() {
   Life.timer = 0;
   Life.days = null;
   if (!kaze || !window.KazeLife) return;
-  try { Life.days = window.KazeLife(kaze, { free: lifeFree }); } catch { Life.days = null; return; }
+  try { Life.days = window.KazeLife(kaze, { free: lifeFree, shown: herShown }); } catch { Life.days = null; return; }
   Life.timer = setInterval(() => { if (window.KazeAvatar !== kaze) { clearInterval(Life.timer); return; } try { Life.days.tick(); } catch { /* a doing her body has not: skipped */ } roam(); }, 100);
 }
 /* (Albert, 15 Dec 2026: "she should be interacting like on a normal screen. So she should be walking around and doing all

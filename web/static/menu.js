@@ -32,7 +32,7 @@
   const NAMES = {
     activity: { smoking: 'Her joint', music: 'Music', dancing: 'Dancing', coding: 'Coding', thinking: 'Thinking', reading: 'Reading', gaming: 'Gaming',
       phone: 'Her phone', video: 'Her tablet', video2: 'Tablet, feet hanging', nails: 'Her nails', stretch: 'A stretch', lounge: 'Lounging',
-      lounge2: 'Lying in the air', sleep: 'Sleep', doze: 'A doze', gum: 'Bubble gum', cigarette: 'Cigarette', frog: 'LSD trip', nachos: 'Nachos',
+      lounge2: 'Lying in the air', sleep: 'Sleep', doze: 'A doze', gum: 'Bubble gum', frog: 'LSD trip', nachos: 'Nachos',
       icecream: 'Ice cream', mango: 'A mango' },
     munchies: { munchies: 'Munchies' },
     tease: { clap: 'Clap', eyeroll: 'Eye roll', point: 'Point at you', beckon: 'Come here', kiss: 'Blown kiss', wag: 'Finger wag',
@@ -58,7 +58,7 @@
   const FOOD = new Set(['nachos', 'icecream', 'mango']);
   // her doings first as he knows them best (her joint first); one that is not here comes after them, in her body's order
   const FIRST = ['smoking', 'music', 'dancing', 'coding', 'thinking', 'reading', 'gaming', 'phone', 'video', 'video2', 'nails', 'stretch', 'lounge', 'lounge2',
-    'sleep', 'doze', 'gum', 'cigarette', 'frog', 'munchies', 'nachos', 'icecream', 'mango'];      // (frog: her LSD trip, kaze-player-138, 12 Dec 2026)
+    'sleep', 'doze', 'gum', 'frog', 'munchies', 'nachos', 'icecream', 'mango'];      // (frog: her LSD trip, kaze-player-138, 12 Dec 2026)
   // HER WARDROBE (kaze-app-9, UPDATE 2 of 1 Dec 2026; Albert: "there is no wardrobe for Kaze on the computer. So maybe when I do the
   // quadruple click on her, it should give me like two options: either open the animations menu ... or the wardrobe, or like the dock
   // where I would be able to dress her up, and all the stuff which is on the phone"). Where her page gives it (opt.wardrobe: the Mac),

@@ -13,7 +13,7 @@
 (() => {
   const TURNS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
   // (her.html FILMS: how long each film is; a tease's and a gesture's length comes from its motion)
-  const ACTIVITY = { music: 21.4, thinking: 18.5, smoking: 28.9, cigarette: 14.6, video: 19.6, video2: 19.6, coding: 21, phone: 19.9, nails: 12.8, stretch: 12.6,
+  const ACTIVITY = { music: 21.4, thinking: 18.5, smoking: 28.9, video: 19.6, video2: 19.6, coding: 21, phone: 19.9, nails: 12.8, stretch: 12.6,
     lounge: 20.8, lounge2: 21.8, sleep: 15.6, doze: 17.2, reading: 20.4, gaming: 27.6, dancing: 20.6 };
   const TEASE = ['clap', 'eyeroll', 'point', 'beckon', 'kiss', 'wag', 'shoulder', 'shoulder2', 'shrug', 'tap', 'lean', 'lean2'];
   const GESTURE = { greet: 'greet_01', wave: 'wave_goodbye_01', agree: 'agree', laugh: 'laugh_01', complain: 'complain_01' };

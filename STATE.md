@@ -27,6 +27,13 @@ each device pastes it into Settings (localStorage `kchat.key`); `tools/build_sit
    (check no new task_started first), and only on its "finished" run
    `xcrun devicectl device process launch --device 00008112-00024951217BA01E --payload-url https://tastybebe.github.io/kaze-chat/ com.apple.mobilesafari`.
 
+8. (17 Dec) Her cigarette removed completely (menu, life, her body's code, its four clips cig_* in her.json). Its motion bytes
+   stay unused in her.bin (166,216 bytes at 2,976,036): her.js keeps her.bin byte for byte (later clips' offsets).
+9. (17 Dec) Her LSD trip by herself on a trip clock (life.js "trip clock, 17 Dec 2026"): due after 20-40 min of her being on
+   screen (app.js herShown), kept on the device (localStorage kaze.tripClock), starts at her next doing of her own; a menu
+   trip restarts it. Test: ?tripclock=N runs it N times as fast. Fast-clock run (120 h on screen): 1.97 trips/h, gaps
+   20.0-40.8 min (over 40 only by the wait for her current doing to end), none while hidden. The phone app had no block yet.
+
 ## Done earlier today
 - iPhone 14 Pro (00008120-00121CE12188C01E): app opened in Safari; Albert adds it to the Home Screen and pastes the key himself.
 - Measured (M1 Pro, headless Chrome, iPad size, 20 s each): Kaze on 0.8-6.3 % main thread, 6-27 % CPU of one core

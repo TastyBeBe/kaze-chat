@@ -69,7 +69,7 @@
     long: { default: [14, 32], smoking: [20, 42], sleep: [28, 60], doze: [20, 40], dancing: [12, 24], stretch: [8, 14], nails: [10, 18], gum: [18, 36],
       frog: [75, 75] },      // (frog, kaze-player-138, 12 Dec 2026: her LSD trip from her menu; its page ends it when she is back from her frog, about 35 s in)
     weights: { smoking: 4, music: 2, phone: 2, nails: 1.4, stretch: 1.4, thinking: 1.4, reading: 1.2, gaming: 1.2, coding: 1, dancing: 1.2,
-      video: 1, lounge: 1, lounge2: 0.5, video2: 0.5, sleep: 0.5, doze: 0.5, cigarette: 0, gum: 1.2, frog: 0 },      // (gum, kaze-behaviour-9, 1 Dec 2026: her bubble gum, as often as her reading or her gaming; long enough for her chewing and two or three bubbles. frog: her LSD trip only when he picks it)
+      video: 1, lounge: 1, lounge2: 0.5, video2: 0.5, sleep: 0.5, doze: 0.5, gum: 1.2, frog: 0 },      // (gum, kaze-behaviour-9, 1 Dec 2026: her bubble gum, as often as her reading or her gaming; long enough for her chewing and two or three bubbles. frog: her LSD trip never by these weights: from her menu, and by herself on her trip clock below, 17 Dec 2026)
     floor: ['frog'],      // (kaze-player-138: done only on her floor (her frog sits and hops there): off it, her glitch brings her down first)
     teases: { eyeroll: 1.4, shrug: 1.2, clap: 1, point: 1, beckon: 1, kiss: 1, wag: 1, shoulder: 1, tap: 1, lean: 1, shoulder2: 0.4, lean2: 0.4,
       finger: 0.8, finger2: 0.5 },
@@ -310,7 +310,7 @@
     return null;
   }
 
-  window.KazeLife = function KazeLife(kaze, { free = () => true, clock = () => performance.now() / 1000, random = Math.random } = {}) {
+  window.KazeLife = function KazeLife(kaze, { free = () => true, clock = () => performance.now() / 1000, random = Math.random, shown = null } = {}) {
     const has = (name) => Array.isArray(kaze.activities) && kaze.activities.includes(name);
     const between = ([a, b]) => a + random() * (b - a);
     const S = { activity: null, why: null, until: 0, next: clock() + between(LIFE.first), front: '', want: null, hold: null, last: null,
@@ -329,7 +329,7 @@
     const where = () => { try { return typeof kaze.surface === 'function' ? kaze.surface() : 'floor'; } catch { return 'floor'; } };
     // (kaze-gum, 2 Dec 2026: while a gum is in her mouth and its two minutes are not over (her.js gumBusy), nothing of her own that needs her
     // mouth, nor a second piece: Albert, "if she puts it in, she should be chewing it for at least like two minutes")
-    const MOUTH = new Set(['smoking', 'cigarette', 'nachos', 'icecream', 'mango', 'munchies', 'frog', 'sleep', 'doze', 'gum']);
+    const MOUTH = new Set(['smoking', 'nachos', 'icecream', 'mango', 'munchies', 'frog', 'sleep', 'doze', 'gum']);
     const chewing = () => { try { return typeof kaze.gumBusy === 'function' && kaze.gumBusy(); } catch { return false; } };
     function pick(weights, names, not) {
       const busy = chewing();
@@ -349,6 +349,31 @@
       set(name, why, until, up && (why === 'own' || why === 'break' || why === 'ask' || random() >= LIFE.down));      // (an interlude, his choice: where she is, as her own)
     }
     const tease = (name) => { try { return kaze.tease(name, { here: true }); } catch { return false; } };
+    // ---- (trip clock, 17 Dec 2026) HER LSD TRIP BY HERSELF. Albert: "it should happen every let's say about half an hour"; "a bit
+    // more rare than the other ones, but it shouldn't be like a unicorn where it only happens like after two hours". After she first
+    // shows, and after each trip (her own or one from her menu: her body's activity 'frog'), the next is due after TRIP.every (20 to
+    // 40 minutes) of her being on screen: only time while the page says she is shown (the option `shown`, else `free`) counts, never
+    // a gap between two looks longer than TRIP.gap (the app in the background or asleep), never the trip itself. What is left is kept
+    // on the device (TRIP.key, every TRIP.save seconds and at each trip), so short visits add up. Once due, her next doing of her
+    // own (own(): never in the middle of something chosen from her menu, nor while her gum has her mouth) is her trip; LIFE.weights
+    // frog stays 0 (only this clock decides) and LIFE.floor still has it done on her floor. A page check may run the clock N times as
+    // fast with ?tripclock=N; nothing shipped does.
+    const TRIP = { every: [20 * 60, 40 * 60], gap: 2, save: 15, key: 'kaze.tripClock' };
+    const tripFast = (() => { try { const n = Number(new URLSearchParams(location.search).get('tripclock')); return n > 1 ? n : 1; } catch { return 1; } })();
+    const tripKept = (left) => { try { if (left === undefined) { const v = JSON.parse(localStorage.getItem(TRIP.key)); return v && v.left > 0 ? v.left : null; } localStorage.setItem(TRIP.key, JSON.stringify({ left: Math.round(left) })); } catch { /* no storage: this visit only */ } return null; };
+    const onScreen = typeof shown === 'function' ? shown : free;
+    const T = { left: tripKept() ?? between(TRIP.every), last: null, unsaved: 0, was: false, trips: [] };
+    function tripTick(now) {
+      const gap = T.last === null ? 0 : now - T.last, tripping = body() === 'frog';
+      T.last = now;
+      if (tripping && !T.was) { T.left = between(TRIP.every); tripKept(T.left); T.trips.push({ at: now, own: S.activity === 'frog' && S.why === 'own' }); }
+      T.was = tripping;
+      if (tripping || !(gap > 0 && gap <= TRIP.gap) || !onScreen()) return;
+      T.left -= gap * tripFast;
+      if ((T.unsaved += gap) >= TRIP.save) { T.unsaved = 0; tripKept(T.left); }
+    }
+    const tripDue = () => T.left <= 0 && has('frog') && !chewing();
+    // ---- (end of the trip clock)
     // her own next doing (an activity for a while, or a tease)
     function own(now) {
       if (S.hold) {                                  // (holding something: only a tease now and then)
@@ -358,6 +383,7 @@
         S.next = now + between(LIFE.heldTease);
         return;
       }
+      if (tripDue()) { S.last = 'frog'; start('frog', 'own', now + between(LIFE.long.frog)); S.next = now + between(LIFE.every); return; }      // (trip clock, 17 Dec 2026)
       if (random() < LIFE.act) {
         const a = pick(LIFE.weights, (kaze.activities || []).filter((n) => !(S.musicHold && HEADPHONES.includes(n))), S.last);      // (HAT OVER MUSIC)
         if (a) { S.last = a; start(a, 'own', now + between(LIFE.long[a] || LIFE.long.default)); }
@@ -600,6 +626,7 @@
     }
     function tick() {
       const now = clock();
+      tripTick(now);      // (trip clock, 17 Dec 2026)
       if (!free()) { S.taken = true; return; }      // (his hand has her, or she is not on the screen)
       const real = body();
       // (item 2: her body has dropped what this file asked (his hand took her: her.js rag.grab), or does something else now)
@@ -654,7 +681,8 @@
         interlude: S.brk ? S.brk.name : null, interludeUntil: S.brk ? S.brk.until : null, breakDue: S.brkDue, followUp: S.brkNext, interludes: S.brkLog,
         // (kaze-app-9: his choice from her menu while it lasts, and every one)
         ask: S.ask ? { kind: S.ask.kind, name: S.ask.name, at: S.ask.at, until: S.ask.until, act: S.ask.act, raged: S.ask.raged } : null, asks: S.askLog,
-        musicHold: S.musicHold ? { ...S.musicHold } : null }),      // (kaze-mask-fix-138: HAT OVER MUSIC)
+        musicHold: S.musicHold ? { ...S.musicHold } : null,      // (kaze-mask-fix-138: HAT OVER MUSIC)
+        trip: { left: T.left, fast: tripFast, trips: T.trips.slice(-50) } }),      // (trip clock, 17 Dec 2026: on-screen seconds to her next trip, and the last trips)
       choose(seconds = 0) { S.next = clock() + seconds; },
       // (kaze-app-9, HER MENU) everything she can do, and his choice of one (ASK)
       repertoire,
