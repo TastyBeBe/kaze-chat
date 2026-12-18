@@ -22,6 +22,8 @@ const Kept = {
   set(key, value) { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch { toast('This device has no room left to keep that.'); } },
 };
 const bodyOn = () => Kept.get('kaze.her') !== 'off';
+const schoolOn = () => Kept.get('kchat.school') !== 'off';
+const school = window.KazeSchool;
 const overlayOn = () => false;      // (the phone app's Kaze over the home screen: not in this app)
 bodyEl.dataset.body = bodyOn() ? 'on' : 'off';
 bodyEl.dataset.her = 'in';
@@ -104,6 +106,7 @@ function newChatData(firstQuestion) {
     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
     title: firstQuestion.replace(/\s+/g, ' ').trim().slice(0, 70),
     created: Date.now(),
+    school: schoolOn(),
     // (the system prompt is fixed when the chat begins and never changed: Claude's thinking in earlier answers is tied to it)
     system: `The current date is ${today}. Your replies are shown as text in a chat app that renders Markdown.`,
     turns: [],
@@ -298,8 +301,23 @@ function drawCompare() {
 /* What is sent: the chat's turns before this one, each question with the answer last given to it, word for word as
    Claude wrote it (its thinking blocks too), then this question. A turn without a usable answer is left out whole. */
 const usable = (ans) => ans && !ans.error && ans.stop !== 'refusal' && (ans.content || []).some((b) => b.type === 'text' && b.text.trim());
+// Resolve the setting once, even for an older chat. Keep its saved messages intact.
+// The same question always gets the same procedure numbers on retry and comparison.
+function prepareSchool(c, upto) {
+  if (c.school == null) c.school = schoolOn();
+  const turn = c.turns[upto];
+  if (c.school && school && !turn.study) turn.study = school.select(turn.q, turn.files);
+}
 function messagesFor(c, upto, plain = false, withFallbacks = true) {
   const messages = [];
+  const included = new Set();
+  function question(turn) {
+    const original = userContent(turn);
+    const details = c.school && school && school.context(turn.study, included);
+    if (!details) return original;
+    const blocks = typeof original === 'string' ? [{ type: 'text', text: original }] : original;
+    return [{ type: 'text', text: details }, ...blocks];
+  }
   for (let i = 0; i < upto; i++) {
     const t = c.turns[i], ans = t.answers[t.pick];
     if (!usable(ans)) continue;
@@ -308,10 +326,12 @@ function messagesFor(c, upto, plain = false, withFallbacks = true) {
     // where it was; a request without the fallback beta, or the plainest form, sends the words only)
     const cut = content.map((b) => b.type).lastIndexOf('fallback');
     if (cut > 0) content = content.filter((b, n) => n >= cut || (b.type !== 'thinking' && b.type !== 'redacted_thinking'));
-    if (plain || !withFallbacks) content = content.filter((b) => b.type === 'text' || (!plain && b.type !== 'fallback' && cut < 0));
-    messages.push({ role: 'user', content: userContent(t) }, { role: 'assistant', content });
+    // Thinking from before the school update belongs to the old prompt. Its visible answer still counts.
+    const textOnly = plain || (c.school && !t.study);
+    if (textOnly || !withFallbacks) content = content.filter((b) => b.type === 'text' || (!textOnly && b.type !== 'fallback' && cut < 0));
+    messages.push({ role: 'user', content: question(t) }, { role: 'assistant', content });
   }
-  messages.push({ role: 'user', content: userContent(c.turns[upto]) });
+  messages.push({ role: 'user', content: question(c.turns[upto]) });
   return messages;
 }
 /* A question with files: each file as read from this device (loadFiles), then the words. */
@@ -334,7 +354,9 @@ function paramsFor(c, upto, modelId, plain = false) {
   const thinking = { type: 'adaptive', display: 'summarized' };
   if (fancy && m.binding) thinking.block_binding = { prefix_mismatch_behavior: 'drop_block' };
   const params = {
-    model: modelId, max_tokens: 64000, system: c.system, messages: messagesFor(c, upto, plain, !!(fancy && m.fallbacks)),
+    model: modelId, max_tokens: 64000,
+    system: c.school && school ? school.system + '\n\n' + c.system : c.system,
+    messages: messagesFor(c, upto, plain, !!(fancy && m.fallbacks)),
     thinking, output_config: { effort: effortNow() }, cache_control: { type: 'ephemeral' },
   };
   if (fancy && m.fallbacks) params.fallbacks = 'default';
@@ -345,6 +367,9 @@ function paramsFor(c, upto, modelId, plain = false) {
 /* One answer from Claude, written out as it comes. Returns the answer kept in the chat. */
 async function runAnswer(c, upto, modelId, a) {
   await loadFiles(c, upto);
+  if (school) await school.ready;
+  prepareSchool(c, upto);
+  if (c.school && !school?.count) toast('School guide incomplete. Reload Kaze while online.');
   const t0 = performance.now();
   const ans = { model: modelId, at: Date.now(), content: [], text: '' };
   let tries = 0;
@@ -569,6 +594,7 @@ async function submit(text) {
   const turn = { q: text, at: Date.now(), answers: [], pick: 0 };
   if (files.length) turn.files = files;
   chat.turns.push(turn);
+  prepareSchool(chat, chat.turns.length - 1);
   Store.put(chat);
   $$('.compare', chatEl).forEach((n) => n.remove());
   const q = addQuestion(text, files);
@@ -1201,6 +1227,16 @@ function paintSettings() {
   for (const b of $$('#set-lang button')) b.setAttribute('aria-checked', String(b.dataset.way === lang));
   $('#set-lang-row').hidden = !Recognition;
   $('#set-body').setAttribute('aria-checked', String(bodyOn()));
+  paintSchool();
+}
+function paintSchool() {
+  const enabled = schoolOn();
+  $('#set-school').setAttribute('aria-checked', String(enabled));
+  const label = school?.count === 43
+    ? (enabled ? 'On · 43 skills ready' : 'Off for new chats')
+    : 'Reload while online to get all 43 skills.';
+  const differs = chat && chat.school != null && chat.school !== enabled;
+  $('#school-status').textContent = label + (differs ? (chat.school ? ' · On in this chat' : ' · Off in this chat') : '');
 }
 function keyNote(text, quiet = false) {
   const note = $('#key-note');
@@ -1370,6 +1406,8 @@ function init() {
   $$('#set-effort button').forEach((b) => (b.onclick = () => { Kept.set('kchat.effort', b.dataset.way); paintSettings(); }));
   $$('#set-lang button').forEach((b) => (b.onclick = () => { Kept.set('kchat.lang', b.dataset.way || null); paintSettings(); }));
   $('#set-body').onclick = () => setBody(!bodyOn());
+  $('#set-school').onclick = () => { Kept.set('kchat.school', schoolOn() ? 'off' : null); paintSchool(); };
+  if (school) school.ready.then(paintSchool);
   $('#wordmark').onclick = glitch;
   paintModels();
   paintBody();

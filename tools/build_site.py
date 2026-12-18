@@ -11,12 +11,14 @@ the folder in front of every such path, then checks two things before anything i
   python3 tools/build_site.py --base /kaze-chat/ --out _site
 """
 import argparse
+import json
 import os
 import pathlib
 import re
 import shutil
 import sys
 import time
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB = ROOT / 'web'
@@ -36,6 +38,18 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(WEB, out, ignore=shutil.ignore_patterns('.DS_Store'))
+
+    # One versioned script contains the whole school handbook. Installed copies therefore
+    # never have to fetch a separate file before sending a question, even on a slow link.
+    book = (out / 'skola' / 'Postupy.txt').read_text(encoding='utf-8')
+    school = out / 'static' / 'school.js'
+    source = school.read_text(encoding='utf-8')
+    headings = re.findall(r'^(\d\d\. .+)$', book, re.M)
+    if len(headings) != 43 or any(f'"{title} — ' not in source for title in headings):
+        sys.exit('School handbook and index do not match')
+    check_school_files(out / 'skola', book, headings)
+    school.write_text(need(source, 'const embedded = null;', 'const embedded = ' +
+                           json.dumps(book, ensure_ascii=False) + ';', school), encoding='utf-8')
 
     if base != '/':
         # (the files that name root paths: the page, its manifest and cache, the app's scripts and sheets, her body's)
@@ -80,6 +94,41 @@ def main():
         shutil.rmtree(out)
         sys.exit('STOPPED: something that looks like a Claude API key is in ' + ', '.join(bad) + '. Nothing was built.')
     print(f'built {out} for {base}')
+
+
+def check_school_files(folder, book, headings):
+    """Keep the public installer limited to the reviewed guide and instructions."""
+    bundle = 'skolni-asistent.zip'
+    allowed = {'index.html', 'setup.css', 'setup.js', 'Claude-Code.txt', 'Pravidla.txt',
+               'Strucna-pravidla.txt', 'ChatGPT-43.txt', 'Projekt.txt', 'Postupy.txt', bundle}
+    if {p.name for p in folder.iterdir()} != allowed or not all((folder / f).is_file() for f in allowed):
+        sys.exit('Unexpected or missing school setup files')
+    summary = (folder / 'ChatGPT-43.txt').read_text(encoding='utf-8')
+    if len(summary) > 5000 or re.findall(r'^(\d\d) ', summary, re.M) != [h[:2] for h in headings]:
+        sys.exit('Check the length or numbering of the ChatGPT instructions')
+    if len((folder / 'Strucna-pravidla.txt').read_text(encoding='utf-8')) > 1500:
+        sys.exit('Short instructions exceed 1,500 characters')
+    with zipfile.ZipFile(folder / bundle) as z:
+        names = z.namelist()
+        master = 'skolni-asistent/SKILL.md'
+        if len(set(names)) != 44 or len(names) != 44 or master not in names:
+            sys.exit('Expected one school skill with 43 references')
+        index = z.read(master).decode()
+        if KEY.search(index) or 'name: skolni-asistent\n' not in index:
+            sys.exit('Check school skill metadata')
+        titles = set()
+        for path in names:
+            if path == master:
+                continue
+            ref = re.fullmatch(r'skolni-asistent/(references/[a-z-]+[.]md)', path)
+            if not ref or f'({ref[1]})' not in index:
+                sys.exit('Unexpected school skill attachment')
+            content = z.read(path).decode().removeprefix('# ').strip()
+            if not content or content not in book:
+                sys.exit('School skill and handbook differ')
+            titles.add(content.splitlines()[0])
+        if titles != {title[4:] for title in headings}:
+            sys.exit('Inconsistent school procedure titles')
 
 
 def need(text, old, new, f):

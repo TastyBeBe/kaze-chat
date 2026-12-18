@@ -1,0 +1,54 @@
+@font-face{font-family:Chakra;src:url(../static/chakra-petch-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--accent:#a9d8fa;--line:#313942;--soft:#bec8d2;--bg:#0e1115}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f6fafc;font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header,main,footer{width:min(100% - 40px,818px);margin:auto}
+header,.row,.built,footer,.actions,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.built{justify-content:space-between}
+header{padding:24px 0 20px;border-bottom:1px solid var(--line)}
+.brand{font:700 19px Chakra,sans-serif;letter-spacing:3px;color:#f6fafc;text-decoration:none}
+a{color:var(--accent);text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{color:white}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(35px,6.6vw,58px);letter-spacing:-.05em;line-height:1.04;margin:15px 0}
+h2{font-size:clamp(23px,3.8vw,28px);line-height:1.2;letter-spacing:-.035em}
+h3{font-size:18px;line-height:1.35;letter-spacing:-.015em}
+p{color:var(--soft);margin-top:7px;max-width:65ch}
+small{font-size:12px;letter-spacing:1.6px;color:var(--accent);text-transform:uppercase;font-weight:650}
+.intro{padding:44px 0 30px}
+.intro p{font-size:18px;max-width:61ch}
+.built,.panel{border:1px solid var(--line);border-radius:18px;background:#171c22;padding:clamp(18px,3.9vw,30px)}
+.built{background:linear-gradient(112deg,#183245,#15202d);border-color:#34546c;gap:22px}
+.built>div{flex:1 1 415px}
+.built h2{margin-top:5px}
+.built p{color:#d2e3f0}
+.built .device{flex:1 0 100%;min-width:0;border-bottom:0;border-top:1px solid #34546c;padding-bottom:0}
+.device summary{padding-bottom:0;font-size:16px}
+.device[open] summary{padding-bottom:6px}
+.section-head{margin:42px 0 19px}
+.panel+.panel{margin-top:16px}
+.row{padding-bottom:18px;border-bottom:1px solid var(--line)}
+ol{counter-reset:item;list-style:none;padding:0;margin:22px 0}
+li{counter-increment:item;position:relative;padding-left:40px}
+li+li{margin-top:28px}
+li:before{content:counter(item);position:absolute;left:0;top:-2px;border-radius:50%;width:28px;height:28px;background:#253643;color:var(--accent);text-align:center;line-height:28px;font-size:14px;font-weight:700}
+aside{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
+.actions{margin-top:15px;gap:10px 16px}
+button,.action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:inherit;font-weight:600;line-height:1.2;font-size:15px;border:1px solid #485461;border-radius:10px;background:#242d36;color:#f6fafc;padding:11px 15px;cursor:pointer;text-decoration:none;max-width:100%}
+[hidden]{display:none!important}
+button:hover,.action:hover{background:#374553}
+.primary{color:#0d1d2b;background:var(--accent);border-color:transparent}
+.primary:hover{color:#0d1d2b;background:#cbe9ff}
+:focus-visible{outline:3px solid #ffd66f;outline-offset:3px}
+#language{font-size:14px;color:var(--accent);background:transparent}
+.actions>a:not(.action),.row>a{font-size:15px;padding:10px 0}
+.extra{margin-top:26px}
+details{border-bottom:1px solid var(--line);padding:0 2px}
+details[open]{padding-bottom:20px}
+summary{cursor:pointer;font-size:17px;font-weight:600;padding:17px 0}
+details[open] summary{color:var(--accent)}
+textarea{display:block;width:100%;margin-top:12px;border:1px solid var(--accent);font:inherit;line-height:1.5;padding:12px;border-radius:9px;color:white;background:var(--bg)}
+footer{padding:32px 0 calc(38px + env(safe-area-inset-bottom));line-height:2;font-size:14px;gap:6px 18px}
+footer strong{flex-basis:100%}
+#status:not(:empty){position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:92vw;color:#0c1e2b;background:#e8f7ff;padding:11px 18px;border-radius:12px;box-shadow:0 3px 22px #0008;font-weight:550}
+@media(max-width:520px){header,main,footer{width:calc(100% - 28px)}header{padding:13px 0}.intro{padding:31px 0 23px}.intro p{font-size:16px}li{padding-left:0}li h3{padding-left:36px;min-height:29px}li p{margin-top:10px}.actions{gap:7px 12px}.actions button,.actions .action{width:100%}.built .primary{width:100%}footer{gap:6px 16px}}

@@ -1,9 +1,28 @@
 # Kaze chat
 
-A plain Claude chatbot with Kaze in it. It is built for an iPad and also works on a computer. It uses the look of the
+A Claude chatbot with Kaze and a Czech and English school assistant. It is built for an iPad and also works on a computer. It uses the look of the
 Kaze phone app (release 1.3.8): her body, her place on the home screen and in a chat, her projection dock (the closet)
-and her moves menu (the animation player). The app has nothing specialised: no survival library, no voice, and no
-sounds.
+and her moves menu (the animation player). There is no survival library, voice playback or sound.
+
+## School assistant
+
+The assistant is on by default for new chats and for older chats when first resumed. Each conversation keeps its
+choice. Change it in Settings → School assistant. The [iPad setup guide](https://tastybebe.github.io/kaze-chat/skola/)
+also has the instructions, project handbook and combined skill for use in other apps.
+
+The API request contains a shared set of school rules and concise instructions for all 43 tasks. Schoolwork is
+identified from the conversation. The app also matches Czech and English phrases and attachment names locally
+to include up to three detailed procedures per question. A procedure already present in the replayed history
+is reused. This adds input tokens to requests without an extra model call. The user's wording stays unchanged
+in the chat. The app's file types and tools remain the same.
+
+The public download folder is `web/skola/`. Only the reusable instructions and setup assets belong there.
+The Pages build embeds `Postupy.txt` into `static/school.js` and checks that all 43 procedures match the Markdown
+files in the upload ZIP. To verify a local build, run
+`python3 tools/build_site.py --base /kaze-chat/ --out _site` then `node tools/check_school.cjs _site`.
+No account or key is needed for these checks.
+
+## Using Kaze
 
 - **Answers come from Claude** through the owner's own Claude API key, entered in Settings. The key is kept only in
   that device's browser storage and is sent only to Anthropic. There is no server.

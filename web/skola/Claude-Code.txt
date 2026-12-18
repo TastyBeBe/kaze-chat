@@ -1,0 +1,11 @@
+Set up Školní asistent for this iPad using https://tastybebe.github.io/kaze-chat/skola/ . The installation files are in that folder and in TastyBeBe/kaze-chat under web/skola on GitHub.
+
+Check which signed-in app settings you can actually control. Complete the authorized steps you can. If you only have a cloud workspace, give me the clickable file links and guide me through the remaining taps one at a time in English. A Claude Code workspace install alone does not configure these apps.
+
+1. Kaze already includes all 43 procedures. Open the copy I actually use on the iPad. Check Settings → School assistant for “On · 43 skills ready”. If the key is missing, let me enter it privately in Settings → Claude API key → Save. For Safari the settings link is https://tastybebe.github.io/kaze-chat/#settings . For a Home Screen install, use Settings inside that app. Never put a key into a chat, a file, a URL or a terminal. Do not edit the site.
+
+2. In ChatGPT, append ChatGPT-43.txt to Custom Instructions if it fits, otherwise use Strucna-pravidla.txt. Create or reuse a private Škola project, add Postupy.txt as a project source and put Projekt.txt in project instructions. If personal skill uploads are available, also install skolni-asistent.zip without sharing it.
+
+3. In each Claude profile I use, add Pravidla.txt to personal instructions. Check Create and edit files in Capabilities, then upload and enable skolni-asistent.zip under Plugins. If skills are unavailable, use a private Škola project with Postupy.txt and Projekt.txt instead. Restore the original profile.
+
+Preserve prior instructions and skip duplicates. Never request passwords, codes, keys or chat exports. Never publish or share anything. Report what you verified in each app and what still needs my taps.

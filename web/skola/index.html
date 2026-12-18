@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0e1115">
+  <title>School assistant · Kaze</title>
+  <link rel="icon" href="../static/icon.svg">
+  <link rel="stylesheet" href="setup.css">
+  <script defer src="setup.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../"><img src="../static/icon.svg" width="32" height="32" alt="">KAZE</a>
+    <button id="language" hidden lang="cs">Česky</button>
+  </header>
+  <main>
+    <section class="intro">
+      <small><span>iPad</span> &nbsp; / &nbsp; <span data-cs="Čeština a angličtina">Czech &amp; English</span></small>
+      <h1 data-cs="Školní asistent">School assistant</h1>
+      <p data-cs="Společná pravidla a 43 postupů pro psaní, právo, prezentace, studium a angličtinu. Po nastavení stačí poslat zadání.">Shared rules and 43 procedures for writing, law, presentations, study and English. Once set up, just send the assignment.</p>
+    </section>
+    <section class="built">
+      <div>
+        <small data-cs="Součást aplikace">Built into the app</small>
+        <h2>Kaze</h2>
+        <p data-cs="Otevři Kaze znovu online a začni nový chat. V Settings → School assistant zkontroluj „On · 43 skills ready“. Není třeba nic nahrávat.">Reopen Kaze online and start a new chat. Check Settings → School assistant for “On · 43 skills ready”. No upload needed.</p>
+      </div>
+      <a class="action primary" data-cs="Otevřít Kaze ↗" href="../">Open Kaze ↗</a>
+      <details class="device">
+        <summary data-cs="Nastavit klíč v Kaze">Set up the key in Kaze</summary>
+        <p data-cs="Používáš-li ikonu Kaze na ploše iPadu, otevři aplikaci touto ikonou. V menu zvol Settings → Claude API key. Klíč vlož pouze do tohoto pole, zvol Save a počkej na potvrzení. Safari a aplikace z plochy mají vlastní úložiště.">If you use the Kaze Home Screen icon, open that copy on the iPad. Go to Settings → Claude API key. Paste the key only there, tap Save and wait for confirmation. Safari and the Home Screen app keep their own storage.</p>
+        <div class="actions"><a href="../#settings" data-cs="Otevřít nastavení Kaze v Safari ↗">Open Kaze settings in Safari ↗</a></div>
+      </details>
+    </section>
+    <div class="section-head">
+      <h2 data-cs="Nastavení účtů">Account setup</h2>
+      <p data-cs="V Safari si stáhni soubory níže. Pokud se zobrazí náhled, použij Sdílet → Uložit do Souborů. Své původní pokyny si ponech. Nepřidávej exporty chatů.">Download the files below in Safari. If you see a preview, use Share → Save to Files. Keep your existing instructions. Leave chat exports out.</p>
+    </div>
+    <section class="panel" id="chatgpt">
+      <div class="row"><h2>ChatGPT</h2><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-cs="Otevřít ↗">Open ↗</a></div>
+      <ol>
+        <li>
+          <h3 data-cs="Vlastní pokyny pro běžné chaty">Custom instructions for everyday chats</h3>
+          <p data-cs="V Nastavení → Přizpůsobit ChatGPT zapni přizpůsobení. Přidej jednu verzi do vlastních pokynů. Pokud se nevejde shrnutí všech 43 postupů, použij krátká pravidla. Na webu hledej Personalization.">In Settings → Customize ChatGPT, enable customization. Append one version to Custom Instructions. If the 43 summaries won't fit, use the short rules. On the web, look under Personalization.</p>
+          <div class="actions"><button hidden data-copy="ChatGPT-43.txt" data-cs="Kopírovat 43 postupů">Copy 43 summaries</button><a href="ChatGPT-43.txt" download>ChatGPT-43.txt ↓</a></div>
+          <div class="actions"><button hidden data-copy="Strucna-pravidla.txt" data-cs="Kopírovat krátká pravidla">Copy short rules</button><a href="Strucna-pravidla.txt" download>Strucna-pravidla.txt ↓</a></div>
+        </li>
+        <li>
+          <h3 data-cs="Všech 43 postupů v projektu Škola">All 43 procedures in a Škola project</h3>
+          <p data-cs="Vytvoř nebo otevři soukromý projekt Škola. Do zdrojů přidej Postupy.txt. V nabídce projektu ••• → Nastavení projektu vlož pokyny níže. Školní chaty začínej přímo v tomto projektu.">Create or open a private project named Škola. Add Postupy.txt to its sources. In the project menu ••• → Project settings, paste the project instructions. Start school chats inside this project.</p>
+          <div class="actions"><a class="action primary" href="Postupy.txt" download>Postupy.txt ↓</a><button hidden data-copy="Projekt.txt" data-cs="Kopírovat pokyny projektu">Copy project instructions</button><a href="Projekt.txt" download>Projekt.txt ↓</a></div>
+        </li>
+      </ol>
+      <aside data-cs="Pokud tvůj účet nabízí osobní nahrávání v Plugins → Skills → Add, můžeš navíc použít stejný soubor ZIP jako u Claude. Jinak jsou úplné postupy dostupné uvnitř projektu.">If your account offers personal uploads under Plugins → Skills → Add, you can also use the Claude ZIP below. Otherwise, the full procedures are available inside the project.</aside>
+    </section>
+    <section class="panel" id="claude">
+      <div class="row"><h2>Claude</h2><a href="https://claude.ai/" target="_blank" rel="noopener noreferrer" data-cs="Otevřít ↗">Open ↗</a></div>
+      <ol>
+        <li>
+          <h3 data-cs="Přidej společná pravidla">Add the shared rules</h3>
+          <p data-cs="Na webu Claude otevři Settings → Your Claude → Instructions. Přidej celá pravidla. Ve starší verzi hledej Account → Instructions for Claude. Zopakuj pro každý používaný účet.">On the Claude website, open Settings → Your Claude → Instructions and append the full rules. In the older layout use Account → Instructions for Claude. Repeat for each profile you use.</p>
+          <div class="actions"><button hidden data-copy="Pravidla.txt" data-cs="Kopírovat pravidla">Copy full rules</button><a href="Pravidla.txt" download>Pravidla.txt ↓</a></div>
+        </li>
+        <li>
+          <h3 data-cs="Nahraj jednu dovednost se 43 postupy">Upload one skill with 43 procedures</h3>
+          <p data-cs="V Settings → Capabilities ověř zapnutí Create and edit files. V Plugins zvol Add → Upload plugin. Nahraj soubor ZIP vcelku a ověř zapnutí školního asistenta. Ve starší verzi hledej Customize → Skills → + → Create skill → Upload a skill.">Check that Create and edit files is enabled in Settings → Capabilities. In Plugins, choose Add → Upload plugin. Upload the ZIP intact and check that the skill is on. The older layout uses Customize → Skills → + → Create skill → Upload a skill.</p>
+          <div class="actions"><a href="skolni-asistent.zip" class="action primary" download>skolni-asistent.zip ↓</a><a href="https://claude.ai/plugins" target="_blank" rel="noopener noreferrer" data-cs="Otevřít Plugins ↗">Open Plugins ↗</a></div>
+        </li>
+      </ol>
+      <aside data-cs="Pokud nahrání není dostupné, založ v Claude soukromý projekt Škola. Použij stejné Postupy.txt a pokyny pro projekt jako výše.">If uploads are unavailable, create a private Škola project in Claude using the same Postupy.txt and project instructions above.</aside>
+    </section>
+    <section class="extra">
+      <details id="code">
+        <summary data-cs="Pokyn pro Claude Code">Prompt for Claude Code</summary>
+        <p data-cs="Claude Code může s nastavením pomoci. Relace v cloudu sama nemá přístup k nastavení aplikací na iPadu. V takovém případě tě provede kroky výše.">Claude Code can help with setup. A cloud session alone has no access to iPad app settings. In that case it can walk you through the steps above.</p>
+        <div class="actions"><button hidden data-copy="Claude-Code.txt" data-cs="Kopírovat pokyn">Copy setup prompt</button><a href="Claude-Code.txt" download>Claude-Code.txt ↓</a></div>
+      </details>
+      <details>
+        <summary data-cs="Rychlá zkouška ve školním chatu">Quick check in a school chat</summary>
+        <p data-cs="Zkus dvě zprávy po sobě. Nejdřív „Učím se na zápočet. Definuj anglicky jednou krátkou větou deadline.“ Potom jen „Invoice.“">Send two messages. First “Učím se na zápočet. Definuj anglicky jednou krátkou větou deadline.” Then just “Invoice.”</p>
+        <p data-cs="U obou odpovědí čekej jedinou krátkou anglickou větu. Potom ověř zapnutí dovednosti nebo soubor v projektu. Samotná správná odpověď instalaci nepotvrzuje.">Each answer should be one short English sentence. Check the enabled skill or the project source separately. A good answer alone cannot verify installation.</p>
+      </details>
+    </section>
+    <div id="status" role="status" aria-live="polite"></div>
+  </main>
+  <footer>
+    <strong data-cs="Oficiální nápověda">Official guides</strong>
+    <a href="https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions" data-cs="Pokyny ChatGPT">ChatGPT instructions</a>
+    <a href="https://help.openai.com/en/articles/10169521-projects-in-chatgpt" data-cs="Projekty">Projects</a>
+    <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt" data-cs="Dovednosti ChatGPT">ChatGPT skills</a>
+    <a href="https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features" data-cs="Pokyny Claude">Claude instructions</a>
+    <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" data-cs="Dovednosti Claude">Claude skills</a>
+    <a href="https://code.claude.com/docs/en/claude-code-on-the-web">Claude Code</a>
+    <a href="https://webkit.org/blog/14787/webkit-features-in-safari-17-2/" data-cs="Úložiště na iPadu">iPad app storage</a>
+    <a href="https://support.claude.com/en/articles/9767949-api-key-best-practices-keep-your-keys-safe-and-secure" data-cs="Ochrana klíče">API key safety</a>
+  </footer>
+</body>
+</html>
