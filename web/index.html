@@ -180,7 +180,8 @@ async function make() {
     kaze = await createKaze(document.getElementById('kaze-stage'),
       { mode: 'app', model: 'her', scale, ratio, look: 'paint', headArt: 'same', cups: 1, centre: true, struggle: 2,
         ragdoll: true, float: true, land: true, room: () => window.bodiesRoom(), onFloat: (e) => window.KazeHands && window.KazeHands.told(e),
-        gravity: 'off', frogTab: !!makeFrogTrip });
+        gravity: 'off', frogTab: !!makeFrogTrip,
+        firstMove: 9 });      // (18 Dec 2026: she comes in and stands on her floor dots a while before her own wandering first takes her)
     if (kaze.ragdoll && kaze.ragdoll.setStruggle) kaze.ragdoll.setStruggle(2);
     if (typeof kaze.setSound === 'function') kaze.setSound(false);      // (no sounds in this app, ever)
   } catch (error) {
@@ -197,6 +198,7 @@ async function make() {
         free: () => window.kazeTripFree ? window.kazeTripFree() : true, room: () => [0, stage.clientWidth] });
     } catch (error) { console.warn('her LSD trip:', error); window.KazeTrip = null; }
   }
+  if (kaze) document.body.dataset.herIn = 'wait';      // (unseen until her loading dots have turned into her: KazeBody.on)
   window.KazeAvatar = kaze;
   window.dispatchEvent(new Event('kaze'));
 }
@@ -207,7 +209,21 @@ window.KazeBody = {
     wanted = true;
     if (window.KazeAvatar || making) return making;
     document.body.dataset.herLoad = 'on';
-    making = make().finally(() => { making = null; delete document.body.dataset.herLoad; });
+    // (18 Dec 2026, Albert: "when she loads in, they should kind of like transform into her ... instead of just having them and then just
+    // switching to her"): made, the ring falls and lies flat at her feet as her floor dots (style.css, data-her-load out), then she is
+    // PROJECTED there as a change of what she wears is (dock.js project: a band of light from her dots up over her head) while she is
+    // drawn row by row from her feet up (data-her-in)
+    const b = document.body;
+    making = make().then(() => {
+      if (!window.KazeAvatar) return;
+      b.dataset.herLoad = 'out';
+      setTimeout(() => {
+        if (b.dataset.herLoad === 'out') delete b.dataset.herLoad;
+        b.dataset.herIn = 'on';
+        try { if (window.kazeDock && window.kazeDock.project) window.kazeDock.project(); } catch { /* her emitter is not there */ }
+        setTimeout(() => { if (b.dataset.herIn === 'on') delete b.dataset.herIn; }, 760);
+      }, 380);
+    }).finally(() => { making = null; if (!window.KazeAvatar) { delete b.dataset.herLoad; delete b.dataset.herIn; } });
     return making;
   },
   off() {

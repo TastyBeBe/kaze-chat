@@ -153,9 +153,12 @@
     const ratio = Math.min(window.devicePixelRatio || 1, 3), rem = parseFloat(getComputedStyle(root).fontSize) || 16;
     const raw = (dockClock.now() - projectAt) / E.time, p = raw >= 0 && raw < 1 ? Math.floor(raw * E.steps) / E.steps : -1;
     const plan = body.dataset.sheet === 'plan', chat = body.dataset.view === 'chat' && !plan && body.dataset.sheet !== 'dock';
-    const size = made * (parseFloat(getComputedStyle(herBox).getPropertyValue('--k')) || 1);      // her size on screen
+    const RING_LEAST = 0.8, zoomSeen = parseFloat(getComputedStyle(root).getPropertyValue('--zoom')) || 1;
+    const size = made * (parseFloat(getComputedStyle(herBox).getPropertyValue('--k')) || 1) * Math.max(RING_LEAST, zoomSeen) / zoomSeen;      // her size on screen (the ring's: RING_LEAST)
     // (his two fingers' factor, app.js Zoom: the ring is as much smaller or larger, its least breadth and its height too)
-    const zoom = parseFloat(getComputedStyle(root).getPropertyValue('--zoom')) || 1;
+    // (18 Dec 2026, Albert: "the dots look super bad when you zoom out. And they just don't even create the circle"): below RING_LEAST
+    // of her size its ring stays as at RING_LEAST: smaller, its few rows of the grid no longer make a ring
+    const zoomNow = parseFloat(getComputedStyle(root).getPropertyValue('--zoom')) || 1, zoom = Math.max(RING_LEAST, zoomNow);
     const rx = Math.max(E.least * zoom, E.rx * size) * rem, ry = (chat ? E.ryChat : E.ry) * zoom * rem;
     // The emitter is where she stands: she walks about in her display, and its lit dots go with her feet, a dot of
     // the grid at a time (so in the middle it is drawn exactly as before). Its ring stays whole inside the display.
@@ -256,9 +259,14 @@
       return !(T && T.on && T.frog);
     } catch { return true; }
   };
+  // (18 Dec 2026, Albert: "They should only appear ... when she's either in the dock or at the beginning when she loads in, but after
+  // you start throwing her around and she starts walking around, it shouldn't be appearing"): at home her dots are there as she comes
+  // in, and once she has walked, been taken or lain down they are gone for good (until the page is opened again); the dock as ever
+  let roamed = false;
   const away = () => {
     const k = her();
-    if (k && ((k.ragdoll && k.ragdoll.busy) || !upright(k))) { stood.at = dockClock.now(); return true; }
+    if (roamed && roams()) return true;
+    if (k && ((k.ragdoll && k.ragdoll.busy) || !upright(k))) { stood.at = dockClock.now(); if (roams()) roamed = true; return true; }
     const feet = parseFloat(deck.dataset.x), middle = em.offsetLeft + em.clientLeft + em.clientWidth / 2;
     if (!Number.isFinite(feet)) return false;
     // (17 Dec 2026, Albert: "when you're zooming in and out on her, it seems like the dots just keep appearing and disappearing"):
@@ -268,7 +276,8 @@
     if (body.dataset.sheet === 'dock') return Math.abs(feet - middle) > E.pitch / 2;
     const now = dockClock.now();
     if (!(Math.abs(feet - stood.x) <= E.pitch / 2)) { const first = !Number.isFinite(stood.x); stood = { x: feet, at: first ? -9 : now }; }
-    return now - stood.at < STAND;
+    if (now - stood.at < STAND) { roamed = true; return true; }
+    return false;
   };
   let watching = 0;
   function watchAway() {

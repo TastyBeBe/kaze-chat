@@ -507,6 +507,15 @@ body[data-voice="on"] #input, body[data-voice="on"] .send { display: none; }
 body[data-her-load="on"] #her-loading { opacity: 1; visibility: visible; transition: opacity .3s var(--out) .35s, visibility 0s linear .35s; }
 body[data-view="chat"]:not([data-sheet="dock"]):not([data-sheet="plan"]) #her-loading { left: auto; right: 1.5rem; top: auto; bottom: 1.25rem; transform: none; }
 body[data-her="out"] #her-loading { display: none; }
+/* (18 Dec 2026) made: the ring falls to her feet and lies flat there as her floor dots, its words gone at once; then she is drawn from
+   her feet up in sixteen steps while her emitter's band of light runs up over her (index.html KazeBody.on) */
+body[data-her-load="out"] #her-loading { opacity: 0; visibility: visible; animation: none; transition: opacity .38s steps(4, end); }
+body[data-her-load="out"] #her-loading .ring { transform: translateY(calc(var(--home-deck, 31rem) * .55 - 2.625rem)) scale(1.6, .32); transition: transform .38s cubic-bezier(.55, 0, .8, .2); }
+body[data-view="chat"]:not([data-sheet="dock"]):not([data-sheet="plan"])[data-her-load="out"] #her-loading .ring { transform: scale(1.6, .32); }
+body[data-her-load="out"] #her-loading .words { opacity: 0; transition: opacity .12s; }
+body[data-her-in="wait"] #deck .her { clip-path: inset(100% 0 0 0); }
+body[data-her-in="on"] #deck .her { animation: her-in .62s steps(16, end) 1 both; }
+@keyframes her-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 #her-loading .ring { position: relative; width: 4rem; height: 4rem; }
 #her-loading .ring i { position: absolute; left: 50%; top: 50%; width: .5rem; height: .5rem; margin: -.25rem 0 0 -.25rem; border-radius: 50%; opacity: .22;
   background: repeating-linear-gradient(to bottom, rgb(8 16 44 / .4) 0 1px, transparent 1px 3px), #6c9cd2;

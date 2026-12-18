@@ -741,7 +741,9 @@ function place(stay) {
   if (!canvas || !kaze || !kaze.teleport) return;
   if (kaze.ragdoll && kaze.ragdoll.busy) return;
   const span = Math.max(0, stageEl.clientWidth - canvas.offsetWidth);
-  if (stay === true && bodyEl.dataset.sheet !== 'dock') {
+  // (18 Dec 2026, Albert: "she doesn't need to always go to the center. That's kind of annoying"): outside the closet every place()
+  // keeps her where she is, a change of view too; only the closet takes her to its middle
+  if (bodyEl.dataset.sheet !== 'dock') {
     const at = kaze.at ? kaze.at() : null, floor = !kaze.surface || kaze.surface() === 'floor';
     if (at && floor && at[0] >= -1 && at[0] <= span + 1) return;
     if (at && Number.isFinite(at[0])) { const x = Math.min(span, Math.max(0, at[0])); if (kaze.surface) kaze.surface('floor', { along: x }); else kaze.teleport(x); return; }
@@ -818,8 +820,10 @@ function zoomTo(want, px) {
   zoomHere(true);
   if (!was || !was.width || !k.surface || !k.stagePoint || (k.ragdoll && k.ragdoll.busy) || k.surface() !== 'floor') return true;
   const now = canvas.getBoundingClientRect(), r = now.width / was.width;
-  const left = bodyEl.dataset.sheet === 'dock' || !Number.isFinite(px) ? was.left + (was.width - now.width) / 2 : px - (px - was.left) * r;
   const span = Math.max(0, stageEl.clientWidth - canvas.offsetWidth);
+  // (in the closet: exactly its middle, on her dots, at every step; kept by her picture's middle it drifted off a little each step)
+  if (bodyEl.dataset.sheet === 'dock') { k.surface('floor', { along: span / 2, now: true }); return true; }
+  const left = !Number.isFinite(px) ? was.left + (was.width - now.width) / 2 : px - (px - was.left) * r;
   k.surface('floor', { along: Math.min(span, Math.max(0, k.stagePoint(left, was.top)[0])), now: true });
   return true;
 }
@@ -902,6 +906,8 @@ function startLife() {
   clearInterval(Life.timer);
   Life.timer = 0;
   Life.days = null;
+  // (18 Dec 2026: she comes in and stands on her dots a while, 8 to 14 s, before the page first sends her walking)
+  Roam.next = performance.now() + 8000 + Math.random() * 6000;
   if (!kaze || !window.KazeLife) return;
   try { Life.days = window.KazeLife(kaze, { free: lifeFree, shown: herShown }); } catch { Life.days = null; return; }
   Life.timer = setInterval(() => { if (window.KazeAvatar !== kaze) { clearInterval(Life.timer); return; } try { Life.days.tick(); } catch { /* a doing her body has not: skipped */ } roam(); }, 100);

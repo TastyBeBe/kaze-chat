@@ -12533,7 +12533,7 @@ void main() {
   const land = !!(options.ragdoll && options.float && options.land);      // (on her floor between holds: the viewer, round 11; see makeRagdoll below)
   let ragWas = false;                                           // (on her floor: whether her bodies had her in the last picture)
   const S = { state: 'idle', x: 0, y: 0, tx: 0, facing: 1, turn: 0, lean: 0, grow: 1, hang: false, level: 0, voice: 0, talk: 0, glitch: 0,
-              walk: 0, nextMove: 3, nextTwitch: 2, nextFlicker: 3, jump: null, time: 0, drawn: -1, running: true,
+              walk: 0, nextMove: options.firstMove > 0 ? options.firstMove : 3, nextTwitch: 2,      /* (firstMove: Kaze chat, 18 Dec 2026: her first wandering, seconds after she is made) */ nextFlicker: 3, jump: null, time: 0, drawn: -1, running: true,
               blinkAt: 2, blinkFrom: -9, beat: -1, lips: 'smirk', eyes: null, mouth: null, still: !!options.still, eyeGo: null, eyesNow: null, eyesAt: -1e9, eyesIn: null,      // (eyeGo, eyesNow: UPDATE 23, EYE_MORPH; eyesAt, eyesIn: 1 Dec, when her eyes were last laid and from what, eyesHeld)
               track: null, from: null, blendAt: -9, once: null, clip: null, art: -1, artIn: [0, 0, 0], mark: true, markIn: 1,
               blend: BLEND, walkShare: 0, act: null, want: null, again: null, turnGoal: 0, turnRate: 0,

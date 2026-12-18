@@ -62,3 +62,12 @@ each device pastes it into Settings (localStorage `kchat.key`); `tools/build_sit
    her blue #6c9cd2 with her scan lines (one every 3 px, kept flat: the dots are placed with sin/cos, never turned), her ink's
    dark edge, her rim #e4f0f0 and her cyan glow; the lit dot brighter; every 2.9 s a 0.25 s glitch (slices thrown aside, an
    accent and a cyan ghost); the words in her pale with her glow.
+13. (18 Dec, Albert) Done: (a) at home her floor dots only as she comes in: once she walks, is taken or lies down they are gone
+   for good until the page is opened again (dock.js roamed); the dock as ever. She first stands on them a while: her body's own
+   wandering first at 9 s (her.js option firstMove, index.html), the page's roam first at 8-14 s (app.js startLife); before, her
+   body hopped or jumped 1.4 s after she came in. (b) outside the closet place() never moves her, a change of view too (a
+   two-minute watch: she never stopped at the middle, only walked through it). (c) her ring never smaller than at 0.8 of her
+   size (dock.js RING_LEAST); in the closet a zoom puts her exactly in its middle (app.js zoomTo; before, 30 steps left her
+   24 px off and her dots went). (d) made, the loading ring falls and lies flat at her feet (0.38 s), then dock.js project()
+   and her picture drawn from her feet up in 16 steps (0.62 s): body data-her-load out, data-her-in wait/on.
+   Check: dots after load on; walk gone at 1.6 s and never back (standing 6 s, a pinch); closet at zoom 0.5 dots on.
