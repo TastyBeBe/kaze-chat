@@ -77,3 +77,8 @@ each device pastes it into Settings (localStorage `kchat.key`); `tools/build_sit
    slide asks again (S.asked++) so she sets off at once. Check: a walk zoomed out and in went on in 5 of 8 runs; the other
    3 were her body's own doings beginning (nachos and others), which hold her as they should. A lounge went on through
    12 zoom steps. (b) the chat's opening title is "Kaze" (app.js).
+15. (18 Dec) The school assistant is enabled by default in Kaze. Each new or first resumed chat remembers its own
+    choice. The school setting links to the bilingual setup page at /kaze-chat/skola/. The site build includes all
+    43 procedures and checks the combined skill ZIP against the handbook. Local WebKit and Chromium tests passed
+    with mock replies for new and resumed chats, comparisons, attachments, copying and downloads. Account settings
+    for other apps are separate. No credentials, account exports or student work belong in the setup files.
