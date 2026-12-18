@@ -188,7 +188,7 @@ const STARTERS = ['Make me a study plan for this week', 'Explain photosynthesis 
 function showEmpty() {
   chatEl.innerHTML = '';
   const hasKey = !!keyNow();
-  const box = el('div', 'empty', `<h2>${bodyOn() ? 'Meet Kaze' : 'Ask Claude'}</h2><p>${hasKey
+  const box = el('div', 'empty', `<h2>${bodyOn() ? 'Kaze' : 'Ask Claude'}</h2><p>${hasKey
     ? 'Ask anything, by typing or with the mic. Claude answers. Switch between Opus, Sonnet, Haiku and Fable below to compare them.'
     : 'One step first: add your Claude API key in Settings. Then ask anything, by typing or with the mic.'}</p><div class="starters"></div>`);
   if (hasKey) {
@@ -811,6 +811,9 @@ function zoomTo(want, px) {
   const k = window.KazeAvatar, canvas = stageEl.firstElementChild;
   if (!k || (want === Zoom.want && want === Zoom.here)) return false;
   const was = canvas ? canvas.getBoundingClientRect() : null;
+  // (her walk: her size change ends it where she is; it goes on to the same place in her room, kept as a share of it)
+  const span0 = canvas ? Math.max(1, stageEl.clientWidth - canvas.offsetWidth) : 1, x0 = k.at ? k.at()[0] : NaN, g0 = typeof k.goal === 'function' ? k.goal() : null;
+  const walking = Number.isFinite(g0) && Math.abs(g0 - x0) > 2;
   // (her stage's size change would glide for half a second (style.css #deck .her), and she would be put by the size she had: a
   // pinch's change is at once, as under two fingers on a phone, body data-pinch, until a moment after the last)
   bodyEl.dataset.pinch = 'on';
@@ -822,9 +825,11 @@ function zoomTo(want, px) {
   const now = canvas.getBoundingClientRect(), r = now.width / was.width;
   const span = Math.max(0, stageEl.clientWidth - canvas.offsetWidth);
   // (in the closet: exactly its middle, on her dots, at every step; kept by her picture's middle it drifted off a little each step)
-  if (bodyEl.dataset.sheet === 'dock') { k.surface('floor', { along: span / 2, now: true }); return true; }
+  // (18 Dec 2026, Albert: a zoom "when she was walking or turning around, it just stopped her"): slide, which keeps her doing
+  const to = (along, goal) => (typeof k.slide === 'function' ? k.slide(along, goal) : k.surface('floor', { along, now: true }));
+  if (bodyEl.dataset.sheet === 'dock') { to(span / 2); return true; }
   const left = !Number.isFinite(px) ? was.left + (was.width - now.width) / 2 : px - (px - was.left) * r;
-  k.surface('floor', { along: Math.min(span, Math.max(0, k.stagePoint(left, was.top)[0])), now: true });
+  to(Math.min(span, Math.max(0, k.stagePoint(left, was.top)[0])), walking ? g0 / span0 * span : undefined);
   return true;
 }
 let zoomKeep = 0;

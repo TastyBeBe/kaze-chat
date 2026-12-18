@@ -71,3 +71,9 @@ each device pastes it into Settings (localStorage `kchat.key`); `tools/build_sit
    24 px off and her dots went). (d) made, the loading ring falls and lies flat at her feet (0.38 s), then dock.js project()
    and her picture drawn from her feet up in 16 steps (0.62 s): body data-her-load out, data-her-in wait/on.
    Check: dots after load on; walk gone at 1.6 s and never back (standing 6 s, a pinch); closet at zoom 0.5 dots on.
+14. (18 Dec, Albert) Done: (a) a zoom no longer stops her. app.js zoomTo moves her with her.js slide(along, goal) instead of
+   surface('floor', {now}), which had set her walk's goal to where she stood and ended her turning. Her size change
+   (setScale) ends a walk by design, so zoomTo reads goal() first and gives it back as the same share of her room;
+   slide asks again (S.asked++) so she sets off at once. Check: a walk zoomed out and in went on in 5 of 8 runs; the other
+   3 were her body's own doings beginning (nachos and others), which hold her as they should. A lounge went on through
+   12 zoom steps. (b) the chat's opening title is "Kaze" (app.js).
